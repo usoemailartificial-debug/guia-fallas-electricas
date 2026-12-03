@@ -268,6 +268,10 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
 .diag .dot{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--mut)}
 .diag h3{font-size:19px}
 .diag p{margin:4px 0 0;color:var(--mut)}
+.fviz{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 6px 8px;margin-bottom:12px}
+.fviz .fig{position:relative;height:210px;overflow:hidden}
+.fviz .fig svg{position:absolute;inset:0;display:block}
+.fviz svg text{font-family:Inter,sans-serif}
 .funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:560px){.ticks{grid-template-columns:repeat(3,minmax(0,1fr))}.funnel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .st{position:relative;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;min-height:118px;display:grid;align-content:space-between;gap:8px;transition:border-color .2s,background .2s}
@@ -304,6 +308,7 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
     <section aria-label="Resultado">
       <div class="kpis" id="kpis"></div>
       <div class="diag" id="diag"></div>
+      <div class="fviz" id="fviz" hidden><div class="fig" id="fvizFig"></div></div>
       <div class="funnel" id="funnel"></div>
       <div class="legend">
         <span><i style="background:var(--g)"></i>Muito bom</span><span><i style="background:var(--y)"></i>Ideal</span><span><i style="background:var(--o)"></i>Atenção</span><span><i style="background:var(--r)"></i>Limite: agir</span><span><i style="background:var(--x)"></i>Prejuízo</span><span><i style="background:#fff"></i>Sua campanha</span>
@@ -470,14 +475,30 @@ function calc(){
   if(!(m.P>0)){title='Comece pelo preço';txt='Coloque o preço do produto no passo 1 e as réguas aparecem.'}
   else if(!a){title=regs.length?'Nada neste filtro':'Limites prontos';txt=regs.length?'Nenhum registro bate com a campanha, o conjunto, o anúncio ou o período escolhidos. Mude o filtro lá em cima.':'As réguas já mostram até onde pagar em cada etapa. Vá ao passo 4 e lance os números da campanha para acender o funil.'}
   else{
-    const order=['cpm','ctr','con','pk','bk','ck'];
-    const ACT={bk:'Checkout: carregamento lento ou troca de site. Teste a velocidade do link do checkout no celular.',cpm:'Leilão caro: teste público mais aberto, outro posicionamento ou espere passar a época cara.',ctr:'Criativo: gancho novo nos 3 primeiros segundos, outro ângulo de dor.',con:'Página: velocidade, redirecionamento, posicionamentos com clique acidental.',pk:'Página: bônus, prova, clareza da oferta. Clarity e teste A/B.',ck:'Checkout: preço, pagamento, moeda local, boleto ou OXXO não pago.'};
-    const LBL={bk:'Clique no botão → checkout',cpm:'CPM',ctr:'CTR',con:'Clique → visualização da página',pk:'Visualização da página → checkout',ck:'Checkout → venda'};
-    const red=order.find(k=>by[k].b>=3),warn=order.find(k=>by[k].b===2),cb=by.cpa.b;
-    if(red){dcol=HEX[by[red].b];title=`Gargalo: ${LBL[red]}`;txt=ACT[red];focus=by[red].x.st}
-    else if(cb>=3){dcol=HEX[cb];title='O funil converte, mas a venda não fecha a conta';txt='O tráfego está caro para este preço. Teste subir o preço ou montar order bump e upsell'+(warn?`. Depois, melhore ${LBL[warn]}.`:'.');focus=3}
-    else if(warn){dcol=HEX[2];title=`Atenção: ${LBL[warn]}`;txt=ACT[warn];focus=by[warn].x.st}
-    else if(cb>=0){dcol=HEX[cb];title='Funil saudável';txt='Nenhuma etapa no limite. Escale com calma e acompanhe.'}
+    /* ordem do funil, custos e taxas juntos: o gargalo é a primeira etapa no limite/prejuízo */
+    const order=['cpm','ctr','cpc','con','cpv','pk','bk','cic','ck','cpa'];
+    const LBL={cpm:'CPM',ctr:'CTR',cpc:'Custo por clique',con:'Clique → visualização da página',cpv:'Custo por visualização da página de destino',pk:'Visualização da página → checkout',bk:'Clique no botão → checkout',cic:'Custo por checkout',ck:'Checkout → venda',cpa:'Custo por venda'};
+    const B=k=>by[k]?by[k].b:-1,bad=k=>B(k)>=3;
+    const PRICE='O anúncio está no preço de mercado, mas com a conversão atual o produto não paga esse tráfego. Suba quanto cada cliente deixa (preço, order bump, upsell) ou faça as próximas etapas converterem bem mais.';
+    function why(k){
+      if(k==='cpm')return 'Leilão caro: teste público mais aberto, outro posicionamento ou espere passar a época cara.';
+      if(k==='ctr')return 'Criativo: gancho novo nos 3 primeiros segundos, outro ângulo de dor.';
+      if(k==='cpc')return bad('ctr')?'O clique está caro porque pouca gente clica: troque o criativo.':'O clique está caro porque o leilão está caro (CPM): teste público mais aberto ou outro posicionamento.';
+      if(k==='con')return 'Página: velocidade, redirecionamento ou posicionamentos com clique acidental.';
+      if(k==='cpv')return bad('cpc')?'A visualização está cara porque o clique está caro: comece pelo anúncio.':bad('con')?'A visualização está cara porque muita gente desiste antes da página carregar: deixe a página mais leve e sem redirecionamento.':PRICE;
+      if(k==='pk')return 'Página: bônus, prova, clareza da oferta e ligação com o criativo. Veja no Clarity e faça teste A/B.';
+      if(k==='bk')return 'Checkout: carregamento lento ou troca de site. Teste o link do checkout no celular.';
+      if(k==='cic')return bad('pk')?'O checkout está caro porque a página leva pouca gente até ele: comece pela página.':PRICE;
+      if(k==='ck')return 'Checkout: preço, formas de pagamento, moeda local, boleto ou OXXO não pago.';
+      if(k==='cpa')return bad('ck')?'A venda está cara porque o checkout converte pouco.':PRICE;
+      return '';
+    }
+    const reds=order.filter(bad),warn=order.find(k=>B(k)===2);
+    if(reds.length){const g=reds[0];dcol=HEX[B(g)];title=`Gargalo: ${LBL[g]}`;txt=why(g);focus=by[g].x.st;
+      const rest=reds.slice(1).map(k=>LBL[k]);if(rest.length)txt+=` Também no vermelho: ${rest.join(', ')}.`;
+      if(!bad('cpm')&&!bad('ctr')&&!bad('cpc')&&(B('con')>=2||bad('pk')))txt+=' Sinal de curioso: o anúncio atrai cliques, mas quem chega não compra. Confira se o criativo promete o que a página vende (e o tempo na página no Clarity).';}
+    else if(warn){dcol=HEX[2];title=`Atenção: ${LBL[warn]}`;txt=why(warn);focus=by[warn].x.st}
+    else if(B('cpa')>=0){dcol=HEX[B('cpa')];title='Funil saudável';txt='Nenhuma etapa no limite. Escale com calma e acompanhe.'}
     else{title='Ainda sem venda para medir';txt='As etapas de cima estão ok. Falta volume para medir checkout e venda.'}
     if(flt.from&&regs.some(x=>inFlt(x)&&(x.ini<flt.from||(x.fim||x.ini)>flt.to)))txt+=' Atenção: algum registro deste filtro vai além do período escolhido e entrou inteiro. Para ver dia a dia, lance um registro por dia.';
     if(a.lpv<100||a.ic<20)txt+=` Amostra pequena (${a.lpv} visualizações, ${a.ic} checkouts): espere ~100 visualizações e ~20 checkouts antes de decidir.`;
@@ -485,12 +506,34 @@ function calc(){
   $('diag').innerHTML=`<span class="dot" style="background:${dcol}"></span><div><h3>${esc(title)}</h3><p>${esc(txt)}</p></div>`;
   if(stage===null)stage=focus===null?3:focus;
   window.__s={m,a,R,title};
+  drawFunnel(a);
   drawMeters();
 }
 function rawLine(k,a,cur){
   if(!a)return '';const N=v=>(+v||0).toLocaleString('pt-BR'),G=fmt(a.sp,cur);
   const T={cpm:`<b>${N(a.imp)}</b> impressões · gasto <b>${G}</b>`,ctr:`<b>${N(a.clk)}</b> cliques de <b>${N(a.imp)}</b> impressões`,cpc:`<b>${N(a.clk)}</b> cliques · gasto <b>${G}</b>`,con:`<b>${N(a.lpv)}</b> de <b>${N(a.clk)}</b> cliques viram a página`,cpv:`<b>${N(a.lpv)}</b> visualizações · gasto <b>${G}</b>`,pk:`<b>${N(a.ic)}</b> checkouts de <b>${N(a.lpv)}</b> visualizações`,cic:`<b>${N(a.ic)}</b> checkouts · gasto <b>${G}</b>`,bk:a.btn>0?`<b>${N(a.ic)}</b> checkouts de <b>${N(a.btn)}</b> cliques no botão`:'',ck:`<b>${N(a.buy)}</b> vendas de <b>${N(a.ic)}</b> checkouts`,cpa:`<b>${N(a.buy)}</b> vendas · gasto <b>${G}</b>`};
   return T[k]?`<p class="raw">${T[k]}</p>`:'';
+}
+function drawFunnel(a){
+  const box=$('fviz');if(!a||!(a.clk>0)){box.hidden=true;return}box.hidden=false;
+  const st=[['Cliques',a.clk],['Vis. página',a.lpv]];if(a.btn>0)st.push(['Clique comprar',a.btn]);st.push(['Checkouts',a.ic],['Vendas',a.buy]);
+  const fig=$('fvizFig');
+  const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;const n=st.length,cw=W/n,top=34,bot=30,mid=top+(H-top-bot)/2,maxH=(H-top-bot);
+    const hs=st.map(([,v])=>Math.max(maxH*0.035,maxH*(st[0][1]>0?v/st[0][1]:0)));
+    let up=`M0,${mid-hs[0]/2}`,dn='';
+    for(let i=0;i<n;i++){const x0=i*cw,x1=(i+1)*cw,h0=i?hs[i-1]:hs[0],h=hs[i],k=Math.min(cw*0.45,90);
+      up+=` C${x0+k*0.5},${mid-h0/2} ${x0+k*0.5},${mid-h/2} ${x0+k},${mid-h/2} L${x1},${mid-h/2}`;}
+    const pts=[];for(let i=n-1;i>=0;i--){const x0=i*cw,x1=(i+1)*cw,h0=i?hs[i-1]:hs[0],h=hs[i],k=Math.min(cw*0.45,90);pts.push(`L${x1},${mid+h/2} L${x0+k},${mid+h/2} C${x0+k*0.5},${mid+h/2} ${x0+k*0.5},${mid+h0/2} ${x0},${mid+h0/2}`)}
+    dn=pts.join(' ');
+    const small=W<520;
+    let t=`<defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#2fbf71"/><stop offset=".55" stop-color="#2f9f8f"/><stop offset="1" stop-color="#e2bd2a"/></linearGradient></defs><path d="${up} ${dn} Z" fill="url(#fg)" opacity=".92"/>`;
+    st.forEach(([nm,v],i)=>{const cx=(i+.5)*cw,p=st[0][1]>0?v/st[0][1]:0;
+      if(i)t+=`<line x1="${i*cw}" x2="${i*cw}" y1="${top-8}" y2="${H-6}" stroke="var(--line)"/>`;
+      t+=`<text x="${cx}" y="18" text-anchor="middle" fill="var(--mut)" font-size="${small?11:13}" font-weight="600">${esc(small?nm.split(' ')[0]:nm)}</text>`;
+      t+=`<text x="${cx}" y="${mid+5}" text-anchor="middle" fill="#fff" font-size="${small?13:16}" font-weight="700" style="paint-order:stroke;stroke:#0c0f11;stroke-width:3px">${(p*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</text>`;
+      t+=`<text x="${cx}" y="${H-8}" text-anchor="middle" fill="var(--ink)" font-size="${small?12:14}">${(+v||0).toLocaleString('pt-BR')}</text>`;});
+    fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Funil de conversão">${t}</svg>`;};
+  draw();if(!window.__fro){window.__fro=new ResizeObserver(()=>window.__fdraw&&window.__fdraw());window.__fro.observe(fig)}window.__fdraw=draw;
 }
 function drawMeters(){
   const {m,R}=window.__s;
