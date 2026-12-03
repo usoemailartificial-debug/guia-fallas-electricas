@@ -66,7 +66,7 @@ button{cursor:pointer}
         <div class="picks">
           <button class="pick" type="button" data-go="new"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#10231a"/><path d="M22 13v18M13 22h18" stroke="#2fbf71" stroke-width="3" stroke-linecap="round"/></svg><div><b>Novo produto</b><span>Monte a régua do zero</span></div><span class="go">›</span></button>
           <button class="pick" type="button" data-go="saved"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#2b250c"/><path d="M14 14h16v17l-8-5-8 5z" fill="none" stroke="#e2bd2a" stroke-width="3" stroke-linejoin="round"/></svg><div><b>Oferta salva</b><span>Humedades, Fallas, Pisos ou as suas</span></div><span class="go">›</span></button>
-          <button class="pick" type="button" data-go="diag"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#2a0d10"/><circle cx="20" cy="20" r="7" fill="none" stroke="#e8251a" stroke-width="3"/><path d="M25 25l6 6" stroke="#e8251a" stroke-width="3" stroke-linecap="round"/></svg><div><b>Diagnosticar campanha</b><span>Cole os números e ache o gargalo</span></div><span class="go">›</span></button>
+          <button class="pick" type="button" data-go="diag"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#2a0d10"/><circle cx="20" cy="20" r="7" fill="none" stroke="#e8251a" stroke-width="3"/><path d="M25 25l6 6" stroke="#e8251a" stroke-width="3" stroke-linecap="round"/></svg><div><b>Diagnosticar campanha</b><span>Começa zerado: produto, taxa e números novos</span></div><span class="go">›</span></button>
         </div>
         <div class="picks" id="savedList" hidden style="margin-top:10px"></div>
       </div>
@@ -365,7 +365,7 @@ $('home').addEventListener('click',e=>{
   const b=e.target.closest('[data-go]');if(!b)return;
   if(b.dataset.go==='saved'){savedList();$('savedList').hidden=!$('savedList').hidden;return}
   if(b.dataset.go==='new'){blank(0);showApp(true);$('price').focus();return}
-  if(b.dataset.go==='diag'){let last='';try{last=localStorage.getItem('reguaFunilUltima')||''}catch(e){}if(saved[last])load(last,3);else blank(0);showApp(true)}
+  if(b.dataset.go==='diag'){blank(0);$('offerName').textContent='Nova campanha';showApp(true);$('price').focus()}
 });
 $('backBtn').addEventListener('click',()=>showApp(false));
 window.addEventListener('hashchange',()=>showApp(location.hash==='#regua'));
