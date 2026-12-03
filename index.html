@@ -424,9 +424,11 @@ function drawMeters(){
   const top=a?'':`<div class="nodata"><div><b>Sem números da campanha</b><span>Os ponteiros e o valor real aparecem quando você preenche o passo 4.</span></div><button class="btn main" type="button" id="goData">Preencher números</button></div>`;
   $('meters').innerHTML=top+R.filter(r=>r.x.st===stage).map(({x,t,val,b})=>{
     const low=x.kind==='low',max=Math.max(low?t[3]*1.35:t[0]*1.35,isFinite(val)?val*1.06:0,1e-9);
-    const ed=low?[0,...t,max]:[0,t[3],t[2],t[1],t[0],max],cs=low?COL:[...COL].reverse();
-    const segs=ed.slice(1).map((e,i)=>`<div style="width:${(Math.max(0,e-ed[i])/max*100).toFixed(2)}%;background:${cs[i]}"></div>`).join('');
-    const pin=isFinite(val)?`<span class="pin" style="left:${Math.max(1,Math.min(99,val/max*100))}%"></span>`:'';
+    /* verde sempre à esquerda: nas métricas em que maior é melhor, o eixo vai do maior (esq.) ao menor (dir.) */
+    const ed=low?[0,...t,max]:[max,t[0],t[1],t[2],t[3],0];
+    const segs=ed.slice(1).map((e,i)=>`<div style="width:${(Math.abs(e-ed[i])/max*100).toFixed(2)}%;background:${COL[i]}"></div>`).join('');
+    const pos=isFinite(val)?(low?val/max:(max-val)/max)*100:null;
+    const pin=pos!==null?`<span class="pin" style="left:${Math.max(1,Math.min(99,pos))}%"></span>`:'';
     const sign=low?'até':'acima de';
     return `<article class="m"><div class="mh"><h3>${esc(x.name)}</h3><span>${b>=0?`<span class="tag" style="background:${TAGBG[b]}">${NAMES[b]}</span>`:''}<span class="v num">${isFinite(val)?show(val,x.u,m.cur):''}</span></span></div>
     <div class="rbw"><div class="rb" role="img" aria-label="Faixas de ${esc(x.name)}">${segs}</div>${pin}</div>
