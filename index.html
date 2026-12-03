@@ -86,16 +86,29 @@ button{cursor:pointer}
 
 <style>
 #app{padding-bottom:40px}
-.bar0{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.bar0>.fbtn{margin-left:auto}
-.bar0 .l{display:flex;gap:12px;align-items:center}
-.bar0 h2{font-size:22px}
-.back{background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;font-size:20px}
+.bar0{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:12px max(2vw,12px);background:linear-gradient(var(--bg) 60%,transparent)}
+@media(max-width:1100px){.bar0{grid-template-columns:minmax(0,1fr) auto}.bar0 .rpill{grid-column:1/-1;justify-self:stretch}}
+@media(max-width:640px){.bar0{grid-template-columns:minmax(0,1fr)}.bar0 .seg2{justify-self:start}}
+.pill{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:color-mix(in srgb,var(--pan) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 10px 30px #0008;backdrop-filter:blur(12px)}
+.lpill{justify-self:start;padding:6px 14px 6px 6px;flex-wrap:nowrap;max-width:100%}
+.rpill{justify-self:end}
+@media(min-width:1101px){.rpill,.rpill .filt{flex-wrap:nowrap}.rpill .filt select{max-width:180px}}
+@media(max-width:640px){.bar0{position:static}}
+.brand{display:flex;gap:8px;align-items:center;font-family:"Inter Tight",sans-serif;font-weight:800;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand svg{width:26px;height:26px;border-radius:7px}
+.bar0 h2{font-size:16px;font-family:Inter,sans-serif;font-weight:600;letter-spacing:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;padding-left:10px;border-left:1px solid var(--line)}
+.back{background:var(--pan2);border:0;border-radius:12px;min-height:40px;min-width:40px;font-size:20px}
+.seg2{padding:5px;gap:4px}
+.tabv{background:none;border:0;border-radius:13px;padding:9px 18px;min-height:40px;font-weight:600;font-size:15px;color:var(--mut);display:inline-flex;gap:8px;align-items:center}
+.tabv:hover{color:var(--ink)}
+.tabv.on{background:#fff;color:#0c0f11;box-shadow:0 2px 10px #0006}
+.tabv .cnt{font-size:12px;min-width:20px;height:20px;border-radius:10px;background:var(--r);color:#fff;display:inline-grid;place-items:center;padding:0 6px}
+.tabv .cnt:empty{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding-bottom:2px}
 .chip{flex:none;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filt{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.filt select,.fbtn{background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;max-width:220px}
+.filt select,.fbtn{background:var(--pan2);border:1px solid transparent;border-radius:12px;padding:8px 14px;min-height:40px;font-size:14px;max-width:220px}
 .fbtn{display:inline-flex;gap:8px;align-items:center}
 .fbtn svg{width:16px;height:16px}
 .fbtn.on,.filt select.on{border-color:var(--ink)}
@@ -125,14 +138,17 @@ button{cursor:pointer}
 </style>
 <section id="app" hidden aria-label="Régua">
   <div class="bar0">
-    <div class="l"><button class="back" id="backBtn" type="button" aria-label="Voltar ao início">‹</button><h2 id="offerName">Régua do Funil</h2></div>
-    <button class="fbtn" id="addBtn" type="button" style="background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600">+ Lançar métricas</button>
-    <div class="filt" id="filt">
-      <select id="fCamp" aria-label="Campanha"></select>
-      <select id="fSet" aria-label="Conjunto"></select>
-      <select id="fAd" aria-label="Anúncio"></select>
-      <button class="fbtn" id="calBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span id="calLbl">Todo o período</span></button>
-      <div class="cal" id="cal" hidden></div>
+    <div class="pill lpill"><button class="back" id="backBtn" type="button" aria-label="Voltar ao início">‹</button><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1b2024"/><rect x="12" y="14" width="40" height="8" rx="3" fill="#2fbf71"/><rect x="12" y="28" width="40" height="8" rx="3" fill="#e2bd2a"/><rect x="12" y="42" width="40" height="8" rx="3" fill="#e8251a"/><rect x="34" y="9" width="4" height="46" rx="2" fill="#fff"/></svg>Régua</span><h2 id="offerName">Régua do Funil</h2></div>
+    <div class="pill seg2" role="tablist" aria-label="Visão"><button class="tabv on" type="button" data-v="regua" role="tab">Régua</button><button class="tabv" type="button" data-v="diag" role="tab">Diagnósticos <span class="cnt" id="diagCnt"></span></button></div>
+    <div class="pill rpill">
+      <button class="fbtn" id="addBtn" type="button" style="background:var(--ink);color:var(--bg);font-weight:600">+ Lançar métricas</button>
+      <div class="filt" id="filt">
+        <select id="fCamp" aria-label="Campanha"></select>
+        <select id="fSet" aria-label="Conjunto"></select>
+        <select id="fAd" aria-label="Anúncio"></select>
+        <button class="fbtn" id="calBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span id="calLbl">Todo o período</span></button>
+        <div class="cal" id="cal" hidden></div>
+      </div>
     </div>
   </div>
   <div class="grid">
@@ -183,6 +199,10 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
             <label id="fxL">1 USD em moeda do produto<input id="fx" type="number" step="0.0001" min="0"></label>
             <label>1 USD em R$<input id="brl" type="number" step="0.01" min="0"></label>
             <label>Meta: custo por venda (% do preço)<input id="goal" type="number" step="1" min="1" max="300"></label>
+            <label class="full">Estrutura da página
+              <div class="seg" id="estrSeg"><button type="button" data-v="pagina">Página de vendas</button><button type="button" data-v="vsl">VSL</button><button type="button" data-v="quiz">Quiz</button></div>
+            </label>
+            <input type="hidden" id="estr">
           </div>
           <p class="hint">Câmbio manual: confira a cotação do dia. A meta padrão de 45% vem do vídeo.</p>
         </div>
@@ -317,6 +337,54 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
       <div class="copyrow"><button class="btn main" id="copyBtn" type="button">Copiar resumo pro Discord</button><span id="copyMsg">Para guardar como imagem, tire um print do funil.</span></div>
     </section>
   </div>
+<style>
+#dview{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px) 48px}
+.dhead{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between;margin:6px 0 18px}
+.dhead h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.dhead p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+.dsum{display:flex;gap:8px;flex-wrap:wrap}
+.dsum span{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--mut)}
+.dsum b{display:block;font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--ink)}
+.dsec{font-size:15px;color:var(--mut);font-weight:600;margin:22px 0 10px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.dcard{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start;animation:fade .25s ease}
+.dcard.prov{border-color:#6b1f25;background:linear-gradient(180deg,#22100f,var(--pan) 70%)}
+.dcard.poss{border-color:#5c3a16}
+.dtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cat{font-size:12px;font-weight:600;border-radius:8px;padding:4px 9px;background:var(--pan2);color:var(--mut)}
+.badge{font-size:12px;font-weight:700;border-radius:8px;padding:4px 9px;color:#fff}
+.conf{margin-left:auto;display:flex;gap:3px;align-items:center}
+.conf i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.dcard h3{font-size:20px}
+.dcard p{margin:0;color:var(--mut);font-size:15px}
+.sigs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sigs li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:14px;align-items:start}
+.sigs .ic{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
+.ic.y{background:#155c37;color:#bff0d3}.ic.n{background:var(--pan2);color:var(--mut)}.ic.u{border:1px dashed var(--line);color:var(--mut)}
+.sigs li.n span,.sigs li.u span{color:var(--mut)}
+.dact{display:grid;gap:4px}
+.dact b{font-size:13px;color:var(--mut);font-weight:600}
+.dact ol,.dact ul{margin:0;padding-left:20px;font-size:14px;display:grid;gap:3px}
+.dact.chk ul{color:var(--mut)}
+.dchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.dchips button{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:40px;font-size:14px;color:var(--mut)}
+.dchips button.on{background:#fff;color:#0c0f11;border-color:#fff;font-weight:600}
+.dlist{display:grid;gap:8px}
+.drow{background:var(--pan);border:1px solid var(--line);border-radius:14px}
+.drow summary{list-style:none;display:flex;gap:10px;align-items:center;padding:12px 16px;min-height:52px;cursor:pointer;flex-wrap:wrap}
+.drow summary::-webkit-details-marker{display:none}
+.drow summary h3{font-size:16px;font-family:Inter,sans-serif;font-weight:600;letter-spacing:0}
+.drow summary .st2{margin-left:auto}
+.drow .inner{padding:0 16px 16px;display:grid;gap:10px}
+.dempty{background:var(--pan);border:1px dashed var(--line);border-radius:18px;padding:22px;color:var(--mut)}
+</style>
+  <section id="dview" hidden aria-label="Diagnósticos">
+    <div class="dhead"><div><h2>Diagnósticos</h2><p id="dsub">O que provavelmente está acontecendo neste funil.</p></div><div class="dsum" id="dsum"></div></div>
+    <div id="dprov"></div>
+    <div class="dsec">Todos os diagnósticos possíveis</div>
+    <div class="dchips" id="dchips"></div>
+    <div class="dlist" id="dlist"></div>
+  </section>
 </section>
 
 <script>
@@ -333,7 +401,7 @@ const MKT={
   mx:{c:'USD',cpm:[6,12,17,25],cpc:[0.3,0.6,1,1.5],label:'México'},
   latam:{c:'USD',cpm:[4,8,12,18],cpc:[0.2,0.4,0.7,1],label:'AR, CO, PE, CL, EC'}
 };
-const BLANK={price:'',cur:'BRL',fx:5.4,brl:5.4,plat:'custom',feePct:'',feeFix:'',bumpP:'',bumpR:'',upP:'',upR:'',goal:45,niche:'video',rCon:80,rPage:17,rCk:23,mkt:'brFeed'};
+const BLANK={price:'',cur:'BRL',fx:5.4,brl:5.4,plat:'custom',feePct:'',feeFix:'',bumpP:'',bumpR:'',upP:'',upR:'',goal:45,niche:'video',rCon:80,rPage:17,rCk:23,mkt:'brFeed',estr:'pagina'};
 const SEED={
   'Exemplo do vídeo (R$ 35)':Object.assign({},BLANK,{price:35,feePct:5,feeFix:1,regs:[]}),
   'Pisos (R$ 12,90)':Object.assign({},BLANK,{price:12.9,plat:'gg',niche:'lowtk',rCon:75,rPage:15,rCk:15,regs:[{camp:'PISOS_TESTE_CBO_BIDCAP_1-2-5',set:'',ad:'',ini:'',fim:'',sp:0.27,cur:'usd',imp:42,clk:2,lpv:2,ic:1,buy:0}]}),
@@ -374,7 +442,7 @@ $('home').addEventListener('click',e=>{
   if(b.dataset.go==='new'){blank(0);showApp(true);$('price').focus();return}
   if(b.dataset.go==='diag'){blank(0);$('offerName').textContent='Nova campanha';showApp(true);$('price').focus()}
 });
-$('backBtn').addEventListener('click',()=>showApp(false));
+$('backBtn').addEventListener('click',()=>{setView('regua');showApp(false)});
 window.addEventListener('hashchange',()=>showApp(location.hash==='#regua'));
 function blank(p){fill(BLANK);regs=[];resetFlt();resetForm();current='';stage=null;$('offerName').textContent='Novo produto';$('saveName').value='';renderChips();setPane(p);calc()}
 
@@ -389,8 +457,9 @@ function setPane(p){pane=Math.max(0,Math.min(3,p));document.querySelectorAll('[d
 document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)setPane(+t.dataset.p)});
 $('prevB').addEventListener('click',()=>setPane(pane-1));
 $('nextB').addEventListener('click',()=>{if(pane<3)setPane(pane+1);else $('funnel').scrollIntoView({behavior:'smooth',block:'start'})});
-function syncSeg(){[['platSeg','plat'],['nicheSeg','niche']].forEach(([s,f])=>$(s).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===$(f).value)));$('fxL').hidden=$('cur').value==='USD'||$('cur').value==='BRL'}
+function syncSeg(){[['platSeg','plat'],['nicheSeg','niche'],['estrSeg','estr']].forEach(([s,f])=>$(s).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===$(f).value)));$('fxL').hidden=$('cur').value==='USD'||$('cur').value==='BRL'}
 $('platSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('plat').value=b.dataset.v;if(b.dataset.v==='hotmart'){$('feePct').value=9.9;$('feeFix').value=''}if(b.dataset.v==='gg'){$('feePct').value='';$('feeFix').value='';$('feePct').focus()}syncSeg();calc()});
+$('estrSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('estr').value=b.dataset.v;syncSeg();calc()});
 $('nicheSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('niche').value=b.dataset.v;const v=NICHE[b.dataset.v];$('rCon').value=v[0];$('rPage').value=v[1];$('rCk').value=v[2];syncSeg();calc()});
 
 /* model */
@@ -507,6 +576,7 @@ function calc(){
   if(stage===null)stage=focus===null?3:focus;
   window.__s={m,a,R,title};
   drawFunnel(a);
+  try{if(view==='diag')renderDiag();else $('diagCnt').textContent=diagList().filter(d=>d.st==='prov').length||''}catch(e){}
   drawMeters();
 }
 function rawLine(k,a,cur){
@@ -645,6 +715,108 @@ $('cal').addEventListener('click',e=>{
   if(d){const k=d.dataset.d;if(!flt.from||flt.from!==flt.to){flt.from=k;flt.to=k}else{if(k<flt.from){flt.to=flt.from;flt.from=k}else flt.to=k}refresh()}
 });
 document.addEventListener('click',e=>{if(calOpen&&e.target.isConnected&&!e.target.closest('#filt')){calOpen=false;$('cal').hidden=true}});
+
+/* ===== Diagnósticos ===== */
+let view='regua',dcat='Todos';
+function setView(v){view=v;document.querySelectorAll('.tabv').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelector('#app .grid').hidden=v!=='regua';$('dview').hidden=v!=='diag';if(v==='diag')renderDiag();window.scrollTo(0,0)}
+document.querySelector('.seg2').addEventListener('click',e=>{const b=e.target.closest('.tabv');if(b)setView(b.dataset.v)});
+function diagList(){
+  const S=window.__s||{},m=S.m,a=S.a,by={};(S.R||[]).forEach(r=>by[r.x.k]=r);
+  const B=k=>by[k]&&by[k].b>=0?by[k].b:null;
+  const le=(k,n)=>B(k)===null?null:B(k)<=n, ge=(k,n)=>B(k)===null?null:B(k)>=n;
+  const all=(...v)=>v.some(x=>x===false)?false:v.some(x=>x===null)?null:true;
+  const any=(...v)=>v.some(x=>x===true)?true:v.every(x=>x===null)?null:false;
+  const est=$('estr').value||'pagina',mk=$('mkt').value,fee=m&&m.P>0?m.fee/m.P:null;
+  const A=a||{};const noSale=a?(A.buy===0&&A.ic>0):null;
+  const D=[
+   {cat:'Público',name:'Público curioso',desc:'O anúncio atrai muitos cliques baratos, mas quem chega não tem intenção de comprar. É sutil: o anúncio parece ótimo e o problema só aparece depois do clique.',
+    sig:[['Anúncio barato e com bom CTR',all(le('ctr',1),le('cpc',1)),1],['Parte dos cliques nem espera a página',ge('con',2)],['Quem vê a página não vai pro checkout',ge('pk',3),1],['Custo por visualização alto pro produto',ge('cpv',3)]],
+    acts:['Mostre o produto e o preço já no criativo: isso filtra quem só está curioso','Repita no topo da página a mesma promessa e imagem do criativo','Corte criativos com CTR alto e zero checkout'],chk:['Clarity: tempo na página e rolagem (curioso sai em poucos segundos)','Gerenciador: quais anúncios trazem clique e nenhum checkout']},
+   {cat:'Criativo × página',name:'Promessa do criativo diferente da página',desc:'A pessoa clica esperando uma coisa e encontra outra. A página carrega bem, mas não continua a conversa do anúncio.',
+    sig:[['Anúncio com bom CTR',le('ctr',1)],['A página carrega bem (clique → visualização ok)',le('con',1),1],['Visualização → checkout baixa',ge('pk',3),1]],
+    acts:['Use o gancho do criativo como título da página','Mostre na primeira tela a mesma situação do vídeo','Um ângulo por criativo e um topo de página por ângulo'],chk:['Clarity: a rolagem para na primeira tela?']},
+   {cat:'Anúncio',name:'Criativo não prende',desc:'Pouca gente clica. O clique fica caro mesmo com o leilão normal.',
+    sig:[['CTR baixo',ge('ctr',2),1],['Custo por clique alto',ge('cpc',2)],['Leilão normal (CPM ok)',le('cpm',1)]],
+    acts:['Gancho novo nos 3 primeiros segundos','Outro ângulo de dor ou de público','Teste outros formatos: vídeo curto, imagem, carrossel'],chk:['Gerenciador: reproduções de 3 s (hook) e ThruPlay por anúncio']},
+   {cat:'Anúncio',name:'Leilão caro ou público pequeno',desc:'Aparecer está caro. O criativo até chama atenção, mas cada mil impressões custa demais.',
+    sig:[['CPM alto',ge('cpm',2),1],['CTR ok',le('ctr',1)]],
+    acts:['Abra o público (Advantage+, sem interesses)','Inclua Reels e Stories','Evite épocas caras (Black Friday, fim de ano)'],chk:['Gerenciador: frequência acima de 2,5 indica público saturado']},
+   {cat:'Público',name:'Público saturado',desc:'As mesmas pessoas estão vendo o anúncio de novo: o CPM sobe e o CTR cai.',
+    sig:[['CPM alto',ge('cpm',2),1],['CTR baixo',ge('ctr',2),1]],
+    acts:['Criativos novos','Público maior ou outro país','Pausar e voltar com outro ângulo'],chk:['Gerenciador: frequência por conjunto']},
+   {cat:'Página',name:'Página lenta ou com redirecionamento',desc:'Muita gente clica e desiste antes da página carregar. Você paga o clique e perde a visita.',
+    sig:[['Clique → visualização baixo',ge('con',2),1],['Anúncio ok (o clique não é o problema)',le('cpc',1)]],
+    acts:['Comprima imagens (webp) e tire scripts pesados','Remova redirecionamentos (por país, encurtadores)','Teste a página no celular, no 4G'],chk:['PageSpeed Insights no celular: carregar em menos de 3 s']},
+   {cat:'Anúncio',name:'Clique acidental (posicionamento ruim)',desc:'CTR alto demais com pouca gente chegando na página: muito clique sem querer.',
+    sig:[['CTR muito bom',le('ctr',0),1],['Clique → visualização baixo',ge('con',2),1]],
+    acts:['Tire Audience Network e posicionamentos de clique fácil','Compare o CTR por posicionamento'],chk:['Gerenciador: detalhamento por posicionamento']},
+   {cat:'Página',name:'Oferta fraca na página',desc:'A página carrega e a pessoa certa chega, mas a oferta não convence: falta prova, bônus, clareza, ou o botão está escondido.',
+    sig:[['A página carrega bem',le('con',1)],['Visualização → checkout baixa',ge('pk',3),1],['Anúncio sem problema',le('ctr',2)]],
+    acts:['Prova, bônus e garantia perto do botão','Botão de compra e preço na primeira tela','Teste A/B de título e de preço'],chk:['Clarity: quantos clicam no botão de compra','Régua: clique no botão → checkout (evento CliqueComprar)']},
+   {cat:'Oferta',name:'Preço baixo para o custo do tráfego',desc:'O anúncio está no preço de mercado e a página carrega, mas o produto deixa pouco dinheiro por venda. Com a conversão atual, a conta não fecha.',
+    sig:[['Custo por clique ok',le('cpc',1),1],['Clique → visualização sem limite',le('con',2)],['Custo por visualização no limite ou prejuízo',ge('cpv',3),1]],
+    acts:['Teste subir o preço (ex.: +30%)','Order bump e upsell','Melhore a conversão das próximas etapas'],chk:['Aba Régua: custo por venda × empate']},
+   {cat:'Oferta',name:'Falta esteira',desc:'Cada cliente deixa só o valor do produto de entrada. Com low ticket, quase nunca dá lucro sem order bump e upsell.',
+    sig:[['Venda cara ou nenhuma venda',any(ge('cpa',3),noSale),1],['Sem order bump nem upsell configurado',m?m.est===0:null,1]],
+    acts:['Order bump de 30–60% do preço','Upsell logo após a compra','Lance as taxas de aceite no passo 2'],chk:['Plataforma: taxa de aceite do order bump']},
+   {cat:'Oferta',name:'Taxa da plataforma alta',desc:'A plataforma fica com uma fatia grande de cada venda, o que é comum em produto barato.',
+    sig:[['Taxa acima de 20% do preço',fee===null?null:fee>0.2,1]],
+    acts:['Compare plataformas (Hotmart, GG + PushinPay)','Na Hotmart, venda acima de R$ 10 (abaixo disso paga 20%)'],chk:[]},
+   {cat:'Checkout',name:'Checkout lento ou troca de site',desc:'A pessoa clica em comprar, mas o checkout não carrega a tempo.',
+    sig:[['Clique no botão → checkout baixo',ge('bk',2),1]],
+    acts:['Abra o link do checkout no celular, no 4G','Evite redirecionamentos entre a página e o checkout','Menos campos no checkout'],chk:['Precisa do evento CliqueComprar no pixel']},
+   {cat:'Checkout',name:'Checkout não converte',desc:'Bastante gente inicia a compra e pouca paga: preço, forma de pagamento ou moeda travam.',
+    sig:[['Checkout → venda baixo',ge('ck',3),1],['Volume suficiente (20+ checkouts)',a?A.ic>=20:null,1]],
+    acts:['Pix e cartão em destaque','Moeda local','Teste o checkout como cliente'],chk:['Plataforma: carrinhos abandonados e motivos de recusa do cartão']},
+   {cat:'Checkout',name:'Boleto ou OXXO não pago',desc:'No México e no Brasil muita gente gera o boleto ou o OXXO e não paga.',
+    sig:[['Checkout → venda baixo ou sem venda',any(ge('ck',2),noSale),1],['Mercado com pagamento em dinheiro (OXXO/boleto)',['mx','latam','brFeed','brStory'].includes(mk)]],
+    acts:['Lembrete por e-mail e WhatsApp','Priorize cartão e Pix','Recupere boletos vencidos'],chk:['Plataforma: boletos/OXXO gerados × pagos']},
+   {cat:'Medição',name:'Amostra pequena',desc:'Ainda não tem volume pra confiar nas taxas. Decidir agora é arriscado.',
+    sig:[['Menos de 100 visualizações ou 20 checkouts',a?(A.lpv<100||A.ic<20):null,1]],
+    acts:['Espere juntar volume antes de mexer','Junte vários dias no filtro'],chk:[]},
+   {cat:'Medição',name:'Pixel contando errado',desc:'O Gerenciador mostra compras ou checkouts que não batem com a plataforma (duplicados ou faltando).',
+    sig:[['Compras da Meta × vendas reais da plataforma',null,1]],
+    acts:['Use as vendas da plataforma na Régua','Confira a integração do pixel com a plataforma'],chk:['Gerenciador de Eventos: eventos duplicados','Plataforma × Gerenciador: o mesmo número de vendas?']},
+   {cat:'Entrega',name:'Entrega travada',desc:'A campanha quase não gasta: lance baixo, verba pequena ou aprendizado limitado.',
+    sig:[['Quase nenhum gasto ou clique',a?(A.sp<1||A.clk<10):null,1]],
+    acts:['No bid cap é normal no começo: espere','Se continuar parado, suba o lance ou use volume com verba baixa'],chk:['Gerenciador: status "Aprendizado limitado"']},
+   {cat:'VSL',name:'VSL perde a pessoa antes do pitch',desc:'Na VSL, a maioria sai antes de ver a oferta e quase ninguém chega no botão.',only:'vsl',
+    sig:[['Visualização → checkout baixo',ge('pk',2),1]],
+    acts:['Gancho forte nos primeiros 30 s','Pitch mais cedo','Botão aparecendo no momento do pitch'],chk:['VTurb: retenção no pitch e % que viu o botão']},
+   {cat:'Quiz',name:'Abandono no quiz',desc:'As pessoas começam o quiz e desistem antes do resultado e da oferta.',only:'quiz',
+    sig:[['Visualização → checkout baixo',ge('pk',2),1]],
+    acts:['Menos perguntas','Barra de progresso','Resultado prometido logo no começo'],chk:['Taxa de conclusão por pergunta']},
+   {cat:'Escala',name:'Funil saudável: hora de escalar',desc:'Todas as etapas estão no ideal ou melhor e a venda fecha a conta.',
+    sig:[['Venda no ideal ou melhor',le('cpa',1),1],['Nenhuma etapa em atenção ou pior',a?!(S.R||[]).some(r=>r.b>=2):null,1]],
+    acts:['Suba a verba 20–30% a cada 2–3 dias','Novos criativos no mesmo ângulo vencedor'],chk:[]}
+  ];
+  return D.filter(d=>!d.only||d.only===est).map(d=>{
+    const ev=d.sig.map(([t,v,key])=>({t,v,key:!!key}));const known=ev.filter(x=>x.v!==null),yes=known.filter(x=>x.v===true);
+    const keyOk=ev.filter(x=>x.key).every(x=>x.v===true);
+    const sc=ev.length?yes.length/ev.length:0;
+    const st=!a||!known.length?'sem':keyOk&&sc>=0.75?'prov':keyOk&&sc>=0.5?'poss':'nao';
+    return Object.assign({},d,{ev,sc,st});
+  });
+}
+const STL={prov:['Provável','#8a1712'],poss:['Possível','#7a420f'],nao:['Não indica','#2a3136'],sem:['Sem dados','#2a3136']};
+function sigHTML(ev){return `<ul class="sigs">${ev.map(x=>{const c=x.v===true?'y':x.v===false?'n':'u';return `<li class="${c}"><span class="ic ${c}">${x.v===true?'✓':x.v===false?'–':'?'}</span><span>${esc(x.t)}${x.v===null?' (sem dado)':''}</span></li>`}).join('')}</ul>`}
+function actHTML(d){return `<div class="dact"><b>O que fazer</b><ol>${d.acts.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>${d.chk.length?`<div class="dact chk"><b>Confira fora da Régua</b><ul>${d.chk.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}`}
+function confHTML(sc){const n=Math.round(sc*5);return `<span class="conf" title="Sinais que bateram">${[0,1,2,3,4].map(i=>`<i style="${i<n?'background:var(--ink)':''}"></i>`).join('')}</span>`}
+function renderDiag(){
+  const L=diagList(),a=window.__s&&window.__s.a;
+  const prov=L.filter(d=>d.st==='prov'),poss=L.filter(d=>d.st==='poss');
+  $('diagCnt').textContent=prov.length||'';
+  $('dsub').textContent=`${current||'Novo produto'} · ${fltLabel()}. Cada diagnóstico mostra os sinais que bateram, o que fazer e o que conferir fora da Régua.`;
+  $('dsum').innerHTML=`<span><b>${prov.length}</b>prováveis</span><span><b>${poss.length}</b>possíveis</span><span><b>${L.length}</b>no catálogo</span>`;
+  const top=[...prov,...poss];
+  $('dprov').innerHTML=!a?'<div class="dempty">Sem números ainda. Clique em “+ Lançar métricas” e os diagnósticos prováveis aparecem aqui.</div>':
+    top.length?`<div class="dsec">Prováveis agora</div><div class="dgrid">${top.map(d=>`<article class="dcard ${d.st}"><div class="dtop"><span class="cat">${esc(d.cat)}</span><span class="badge" style="background:${STL[d.st][1]}">${STL[d.st][0]}</span>${confHTML(d.sc)}</div><h3>${esc(d.name)}</h3><p>${esc(d.desc)}</p>${sigHTML(d.ev)}${actHTML(d)}</article>`).join('')}</div>`:
+    '<div class="dempty">Nenhum problema provável neste filtro. Veja o catálogo abaixo.</div>';
+  const cats=['Todos',...new Set(L.map(d=>d.cat))];if(!cats.includes(dcat))dcat='Todos';
+  $('dchips').innerHTML=cats.map(c=>`<button type="button" class="${c===dcat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  $('dlist').innerHTML=L.filter(d=>dcat==='Todos'||d.cat===dcat).map(d=>`<details class="drow"><summary><span class="cat">${esc(d.cat)}</span><h3>${esc(d.name)}</h3><span class="st2"><span class="badge" style="background:${STL[d.st][1]}">${STL[d.st][0]}</span></span></summary><div class="inner"><p style="margin:0;color:var(--mut)">${esc(d.desc)}</p>${sigHTML(d.ev)}${actHTML(d)}</div></details>`).join('');
+}
+$('dchips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){dcat=b.dataset.c;renderDiag()}});
 blank(0);
 showApp(false);
 }
