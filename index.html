@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Régua do Funil</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231b2024'/%3E%3Cstop offset='1' stop-color='%230c0f11'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url%28%23b%29'/%3E%3Crect x='.75' y='.75' width='62.5' height='62.5' rx='14.5' fill='none' stroke='%232a3136' stroke-width='1.5'/%3E%3Cg fill='%238d979f'%3E%3Crect x='10' y='19' width='2' height='5' rx='1'/%3E%3Crect x='19' y='21' width='2' height='3' rx='1'/%3E%3Crect x='28' y='19' width='2' height='5' rx='1'/%3E%3Crect x='37' y='21' width='2' height='3' rx='1'/%3E%3Crect x='46' y='19' width='2' height='5' rx='1'/%3E%3Crect x='52' y='21' width='2' height='3' rx='1'/%3E%3C/g%3E%3CclipPath id='c'%3E%3Crect x='9' y='28' width='46' height='12' rx='4'/%3E%3C/clipPath%3E%3Cg clip-path='url%28%23c%29'%3E%3Crect x='9' y='28' width='11' height='12' fill='%232fbf71'/%3E%3Crect x='20' y='28' width='9' height='12' fill='%23e2bd2a'/%3E%3Crect x='29' y='28' width='9' height='12' fill='%23f08a24'/%3E%3Crect x='38' y='28' width='8' height='12' fill='%23e8251a'/%3E%3Crect x='46' y='28' width='9' height='12' fill='%236a1019'/%3E%3C/g%3E%3Crect x='22' y='23' width='5' height='22' rx='2.5' fill='%230c0f11'/%3E%3Crect x='23' y='24' width='3' height='20' rx='1.5' fill='%23ffffff'/%3E%3Crect x='9' y='47' width='20' height='3' rx='1.5' fill='%23eaeef1' opacity='.9'/%3E%3Crect x='9' y='52' width='12' height='3' rx='1.5' fill='%238d979f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: painel do gestor de tráfego, seco e claro
+   IDEA a régua de calibração: cada etapa do funil é um medidor com faixas de cor
+   PICTURE o funil em 4 estações (Anúncio → Página → Checkout → Venda), cada uma acesa na cor do seu estado
+   COLOUR grafite fixo (modo escuro pedido), tinta clara, faixas verde/amarelo/laranja/vermelho/vinho
+   TYPE Inter Tight 800 + Inter
+   LAYOUT início: tela de boas-vindas; régua: passos à esquerda, funil e detalhe à direita; celular empilha */
+:root{color-scheme:dark;--bg:#0c0f11;--pan:#14181b;--pan2:#1b2024;--ink:#eaeef1;--mut:#8d979f;--line:#262d32;--g:#2fbf71;--y:#e2bd2a;--o:#f08a24;--r:#e8251a;--x:#6a1019}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,select{font:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.btn{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px}
+.btn:hover{border-color:var(--mut)}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100svh;display:grid;grid-template-rows:1fr auto;padding:0 max(5vw,16px)}
+.hwrap{max-width:1100px;width:100%;margin:0 auto;align-self:center;padding:40px 0 24px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.hgrid h1{font-size:clamp(44px,7vw,84px);font-weight:800;line-height:.95}
+.lead{color:var(--mut);font-size:18px;max-width:46ch;margin:18px 0 26px}
+.picks{display:grid;gap:10px}
+.pick{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:72px;transition:border-color .2s,transform .2s}
+.pick:hover{border-color:var(--mut);transform:translateX(3px)}
+.pick b{display:block;font-size:17px}
+.pick span{color:var(--mut);font-size:14px}
+.pick svg{width:44px;height:44px}
+.pick .go{color:var(--mut);font-size:22px}
+.gauge{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:22px}
+.gauge .lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px}
+.gbar{display:flex;height:22px;border-radius:7px;overflow:hidden;position:relative;margin-bottom:22px}
+.gbar i{height:100%}
+.gpin{position:absolute;top:-6px;width:4px;height:34px;background:#fff;border-radius:2px;box-shadow:0 0 0 3px var(--pan);animation:sweep 6s ease-in-out infinite alternate}
+@keyframes sweep{0%{left:12%}35%{left:30%}70%{left:64%}100%{left:84%}}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:600px){.howto{grid-template-columns:minmax(0,1fr)}}
+.howto div{border-top:2px solid var(--line);padding-top:10px;font-size:14px;color:var(--mut)}
+.howto b{color:var(--ink);display:block;font-size:15px}
+.foot{color:var(--mut);font-size:13px;padding:16px 0;text-align:center}
+</style>
+<section id="home" aria-label="Início">
+  <div class="hwrap">
+    <div class="hgrid">
+      <div>
+        <h1>Régua do Funil</h1>
+        <p class="lead">Diga o preço do produto e a taxa da plataforma. Cada etapa do funil ganha uma régua: até onde é bom, onde é o limite e onde vira prejuízo.</p>
+        <div class="picks">
+          <button class="pick" type="button" data-go="new"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#10231a"/><path d="M22 13v18M13 22h18" stroke="#2fbf71" stroke-width="3" stroke-linecap="round"/></svg><div><b>Novo produto</b><span>Monte a régua do zero</span></div><span class="go">›</span></button>
+          <button class="pick" type="button" data-go="saved"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#2b250c"/><path d="M14 14h16v17l-8-5-8 5z" fill="none" stroke="#e2bd2a" stroke-width="3" stroke-linejoin="round"/></svg><div><b>Oferta salva</b><span>Pisos, Humedades ou as suas</span></div><span class="go">›</span></button>
+          <button class="pick" type="button" data-go="diag"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#2a0d10"/><circle cx="20" cy="20" r="7" fill="none" stroke="#e8251a" stroke-width="3"/><path d="M25 25l6 6" stroke="#e8251a" stroke-width="3" stroke-linecap="round"/></svg><div><b>Diagnosticar campanha</b><span>Cole os números e ache o gargalo</span></div><span class="go">›</span></button>
+        </div>
+        <div class="picks" id="savedList" hidden style="margin-top:10px"></div>
+      </div>
+      <div class="gauge" aria-hidden="true">
+        <div class="lbl"><span>Custo por venda</span><span>exemplo</span></div>
+        <div class="gbar"><i style="width:22%;background:var(--g)"></i><i style="width:20%;background:var(--y)"></i><i style="width:20%;background:var(--o)"></i><i style="width:18%;background:var(--r)"></i><i style="width:20%;background:var(--x)"></i><span class="gpin"></span></div>
+        <div class="howto">
+          <div><b>1. Produto e taxa</b>Preço, moeda e quanto a plataforma fica.</div>
+          <div><b>2. Taxas do funil</b>Preset do nicho ou as suas.</div>
+          <div><b>3. Campanha</b>Os números reais acendem o funil.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Faixas de CPM e CPC são aproximadas. Confira sempre a taxa real da sua plataforma.</p>
+</section>
+
+<style>
+#app{padding-bottom:40px}
+.bar0{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar0 .l{display:flex;gap:12px;align-items:center}
+.bar0 h2{font-size:22px}
+.back{background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;font-size:20px}
+.chips{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding-bottom:2px}
+.chip{flex:none;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;padding:20px max(4vw,16px);align-items:start;max-width:1400px;margin:0 auto}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="app" hidden aria-label="Régua">
+  <div class="bar0">
+    <div class="l"><button class="back" id="backBtn" type="button" aria-label="Voltar ao início">‹</button><h2 id="offerName">Régua do Funil</h2></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid">
+
+<style>
+.steps{background:var(--pan);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:12px 4px 9px;min-height:56px;color:var(--mut);font-size:13px;display:grid;justify-items:center;gap:2px}
+.tab i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--pan2);font-size:13px;color:var(--ink);font-weight:600}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tab.on i{background:var(--ink);color:var(--bg)}
+.tab.ok i{background:#1f4a34}
+.pane{padding:18px;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pane h3{font-size:20px;margin-bottom:4px}
+.pane .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--mut)}
+label input,label select{display:block;width:100%;margin-top:5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+label input:focus,label select:focus{border-color:var(--mut);outline:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:5px}
+.seg button{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:46px;font-size:14px;padding:6px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.big input{font-family:"Inter Tight",sans-serif;font-size:30px;font-weight:700;min-height:62px}
+.hint{font-size:13px;color:var(--mut);margin:10px 0 0}
+.warn{font-size:14px;color:#ffd7a8;background:#2e1d0c;border:1px solid #5c3a16;border-radius:10px;padding:9px 12px;margin-top:12px}
+.warn:empty{display:none}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:18px}
+.sv{border-top:1px solid var(--line);padding:16px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.sv label{flex:1 1 160px}
+.sv .msg{flex-basis:100%;font-size:13px;color:var(--mut);margin:0}
+.sv .msg:empty{display:none}
+</style>
+    <aside class="steps" aria-label="Entradas">
+      <div class="tabs" role="tablist">
+        <button class="tab on" type="button" data-p="0"><i>1</i>Produto</button>
+        <button class="tab" type="button" data-p="1"><i>2</i>Taxa</button>
+        <button class="tab" type="button" data-p="2"><i>3</i>Funil</button>
+        <button class="tab" type="button" data-p="3"><i>4</i>Campanha</button>
+      </div>
+      <div id="ins">
+        <div class="pane" data-pane="0">
+          <h3>Qual é o produto?</h3><p class="sub">O preço que o cliente vê no checkout.</p>
+          <div class="f">
+            <label class="full big">Preço<input id="price" type="number" step="0.01" min="0" inputmode="decimal"></label>
+            <label>Moeda<select id="cur"><option>BRL</option><option>USD</option><option>MXN</option><option>ARS</option><option>COP</option><option>CLP</option><option>PEN</option></select></label>
+            <label id="fxL">1 USD em moeda do produto<input id="fx" type="number" step="0.0001" min="0"></label>
+            <label>1 USD em R$<input id="brl" type="number" step="0.01" min="0"></label>
+            <label>Meta: custo por venda (% do preço)<input id="goal" type="number" step="1" min="1" max="300"></label>
+          </div>
+          <p class="hint">Câmbio manual: confira a cotação do dia. A meta padrão de 45% vem do vídeo.</p>
+        </div>
+        <div class="pane" data-pane="1" hidden>
+          <h3>Quanto a plataforma fica?</h3><p class="sub">Sem a taxa certa, o limite de empate fica errado.</p>
+          <label>Plataforma
+            <div class="seg" id="platSeg"><button type="button" data-v="hotmart">Hotmart</button><button type="button" data-v="gg">GG + PushinPay</button><button type="button" data-v="custom">Personalizada</button></div>
+          </label>
+          <input type="hidden" id="plat">
+          <div class="f" style="margin-top:12px">
+            <label>Taxa %<input id="feePct" type="number" step="0.01" min="0"></label>
+            <label>Taxa fixa (moeda do produto)<input id="feeFix" type="number" step="0.01" min="0"></label>
+          </div>
+          <div class="warn" id="feeWarn"></div>
+          <h3 style="font-size:17px;margin-top:20px">Esteira <span style="color:var(--mut);font-weight:500">(opcional)</span></h3>
+          <p class="sub">Use taxas de aceite reais, não imaginadas.</p>
+          <div class="f">
+            <label>Order bump: preço<input id="bumpP" type="number" step="0.01" min="0"></label>
+            <label>% que aceita<input id="bumpR" type="number" step="1" min="0" max="100"></label>
+            <label>Upsell: preço<input id="upP" type="number" step="0.01" min="0"></label>
+            <label>% que aceita<input id="upR" type="number" step="1" min="0" max="100"></label>
+          </div>
+        </div>
+        <div class="pane" data-pane="2" hidden>
+          <h3>Como o funil converte?</h3><p class="sub">Escolha um preset ou ajuste. Daqui saem os limites de cada etapa.</p>
+          <label>Preset de nicho
+            <div class="seg" id="nicheSeg"><button type="button" data-v="video">Vídeo (BR)</button><button type="button" data-v="lowtk">Low ticket</button><button type="button" data-v="hisp">Hispânico</button></div>
+          </label>
+          <input type="hidden" id="niche">
+          <div class="f" style="margin-top:12px">
+            <label>Clique → visita %<input id="rCon" type="number" step="1" min="1" max="100"></label>
+            <label>Visita → checkout %<input id="rPage" type="number" step="0.5" min="0.1" max="100"></label>
+            <label>Checkout → venda %<input id="rCk" type="number" step="0.5" min="0.1" max="100"></label>
+            <label>Mercado (CPM/CPC)<select id="mkt"><option value="brFeed">Brasil · feed</option><option value="brStory">Brasil · stories/reels</option><option value="mx">México</option><option value="latam">AR, CO, PE, CL, EC</option></select></label>
+          </div>
+          <p class="hint">CPM e CPC dependem do país e do posicionamento, não do preço. Brasil 2026: feed R$ 15–35, stories/reels R$ 8–20, CPC R$ 0,80–2,50. LATAM: a partir das contas de vocês.</p>
+        </div>
+        <div class="pane" data-pane="3" hidden>
+          <h3>Números da campanha</h3><p class="sub">Do Gerenciador e da plataforma. O funil acende na hora.</p>
+          <div class="f">
+            <label>Gasto<input id="dSpend" type="number" step="0.01" min="0"></label>
+            <label>Gasto em<select id="dCur"><option value="usd">USD (conta)</option><option value="prod">Moeda do produto</option></select></label>
+            <label>Impressões<input id="dImp" type="number" step="1" min="0"></label>
+            <label>Cliques no link<input id="dClk" type="number" step="1" min="0"></label>
+            <label>Visitas (LPV)<input id="dLpv" type="number" step="1" min="0"></label>
+            <label>Checkouts (IC)<input id="dIc" type="number" step="1" min="0"></label>
+            <label class="full">Vendas reais<input id="dBuy" type="number" step="1" min="0"></label>
+          </div>
+          <p class="hint">Use as vendas da plataforma: o pixel pode contar 2 compras do mesmo cliente (OXXO + cartão).</p>
+          <button class="btn" id="clearD" type="button" style="margin-top:12px">Limpar números</button>
+        </div>
+      </div>
+      <div class="nav" style="padding:0 18px 18px"><button class="btn" id="prevB" type="button">Voltar</button><button class="btn main" id="nextB" type="button">Próximo</button></div>
+      <div class="sv">
+        <label>Salvar como<input id="saveName" type="text" maxlength="30" placeholder="Ex.: Pisos R$ 19,90"></label>
+        <button class="btn main" id="saveBtn" type="button">Salvar</button>
+        <button class="btn" id="delBtn" type="button">Apagar</button>
+        <p class="msg" id="saveMsg"></p>
+      </div>
+    </aside>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px}
+.kpi{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi span{display:block;font-size:13px;color:var(--mut)}
+.kpi b{display:block;font-family:"Inter Tight",sans-serif;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;line-height:1.15;margin:2px 0}
+.kpi.goal{background:#0f2219;border-color:#1f4a34}
+.kpi.bad{background:#260b0e;border-color:#56191f}
+.diag{margin:16px 0;border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:var(--pan);display:grid;grid-template-columns:12px minmax(0,1fr);gap:14px;align-items:start}
+.diag .dot{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--mut)}
+.diag h3{font-size:19px}
+.diag p{margin:4px 0 0;color:var(--mut)}
+.funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.funnel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st{position:relative;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;min-height:118px;display:grid;align-content:space-between;gap:8px;transition:border-color .2s,background .2s}
+.st:hover{border-color:var(--mut)}
+.st.on{border-color:var(--ink);background:var(--pan2)}
+.st small{color:var(--mut);font-size:13px}
+.st b{font-family:"Inter Tight",sans-serif;font-size:22px;letter-spacing:-.02em}
+.st .lamp{height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+.st .tg{font-size:13px;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:14px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.m{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;animation:fade .25s ease}
+.mh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mh h3{font-family:Inter,sans-serif;font-size:16px;font-weight:600;letter-spacing:0}
+.mh .v{font-family:"Inter Tight",sans-serif;font-size:22px;font-weight:700}
+.tag{font-size:13px;font-weight:600;border-radius:6px;padding:3px 8px;white-space:nowrap;color:#fff;margin-right:8px}
+.rb{position:relative;display:flex;height:16px;border-radius:5px;overflow:hidden;margin:14px 0 8px}
+.rbw{position:relative}
+.rb div{height:100%}
+.pin{position:absolute;top:-7px;width:4px;height:30px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px var(--pan);transform:translateX(-50%);transition:left .45s cubic-bezier(.3,.8,.3,1)}
+.ticks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px;color:var(--mut)}
+.ticks b{display:block;color:var(--ink);font-weight:500}
+.why{font-size:14px;color:var(--mut);margin:10px 0 0}
+.nodata{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#1d1a0c;border:1px dashed #6b5a10;border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.nodata b{display:block}
+.nodata span{color:var(--mut);font-size:14px}
+.copyrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.copyrow span{font-size:13px;color:var(--mut)}
+</style>
+    <section aria-label="Resultado">
+      <div class="kpis" id="kpis"></div>
+      <div class="diag" id="diag"></div>
+      <div class="funnel" id="funnel"></div>
+      <div class="legend">
+        <span><i style="background:var(--g)"></i>Muito bom</span><span><i style="background:var(--y)"></i>Ideal</span><span><i style="background:var(--o)"></i>Atenção</span><span><i style="background:var(--r)"></i>Limite: agir</span><span><i style="background:var(--x)"></i>Prejuízo</span><span><i style="background:#fff"></i>Sua campanha</span>
+      </div>
+      <div id="meters"></div>
+      <div class="copyrow"><button class="btn main" id="copyBtn" type="button">Copiar resumo pro Discord</button><span id="copyMsg">Para guardar como imagem, tire um print do funil.</span></div>
+    </section>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COL=['var(--g)','var(--y)','var(--o)','var(--r)','var(--x)'];
+const HEX=['#2fbf71','#e2bd2a','#f08a24','#e8251a','#6a1019'];
+const NAMES=['Muito bom','Ideal','Atenção','Limite','Prejuízo'];
+const TAGBG=['#155c37','#6b5a10','#7a420f','#8a1712','#4a0b12'];
+const NICHE={video:[80,17,23],lowtk:[75,15,15],hisp:[75,15,12]};
+const MKT={
+  brFeed:{c:'BRL',cpm:[15,25,35,45],cpc:[0.8,1.5,2.5,4],label:'Brasil · feed'},
+  brStory:{c:'BRL',cpm:[8,14,20,28],cpc:[0.6,1.2,2,3.5],label:'Brasil · stories/reels'},
+  mx:{c:'USD',cpm:[6,12,17,25],cpc:[0.3,0.6,1,1.5],label:'México'},
+  latam:{c:'USD',cpm:[4,8,12,18],cpc:[0.2,0.4,0.7,1],label:'AR, CO, PE, CL, EC'}
+};
+const BLANK={price:'',cur:'BRL',fx:5.4,brl:5.4,plat:'custom',feePct:'',feeFix:'',bumpP:'',bumpR:'',upP:'',upR:'',goal:45,niche:'video',rCon:80,rPage:17,rCk:23,mkt:'brFeed',dSpend:'',dCur:'usd',dImp:'',dClk:'',dLpv:'',dIc:'',dBuy:''};
+const SEED={
+  'Exemplo do vídeo (R$ 35)':Object.assign({},BLANK,{price:35,feePct:5,feeFix:1,dCur:'prod'}),
+  'Pisos (R$ 12,90)':Object.assign({},BLANK,{price:12.9,plat:'gg',niche:'lowtk',rCon:75,rPage:15,rCk:15}),
+  'Humedades (US$ 4,90)':Object.assign({},BLANK,{price:4.9,cur:'USD',fx:1,plat:'hotmart',feePct:9.9,niche:'hisp',rCon:75,rPage:15,rCk:12,mkt:'mx'})
+};
+const FIELDS=Object.keys(BLANK);
+let saved={};try{saved=JSON.parse(localStorage.getItem('reguaFunilOfertas')||'{}')||{};if(!localStorage.getItem('reguaFunilSeeded')){saved=Object.assign({},SEED,saved);localStorage.setItem('reguaFunilOfertas',JSON.stringify(saved));localStorage.setItem('reguaFunilSeeded','1')}}catch(e){saved=Object.assign({},SEED)}
+let current='',pane=0,stage=null;
+const all=()=>saved;
+const n=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const has=id=>$(id).value!==''&&isFinite(parseFloat($(id).value));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(v,cur){if(!isFinite(v))return '–';try{return new Intl.NumberFormat('pt-BR',{style:'currency',currency:cur,minimumFractionDigits:2,maximumFractionDigits:2}).format(v)}catch(e){return v.toFixed(2)+' '+cur}}
+const pct=v=>isFinite(v)?(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'–';
+
+/* screens */
+function showApp(on){$('home').hidden=on;$('app').hidden=!on;try{history.replaceState(null,'',on?'#regua':'#inicio')}catch(e){location.hash=on?'regua':'inicio'}window.scrollTo(0,0)}
+function savedList(){
+  const o=all();
+  const ks=Object.keys(o);if(!ks.length){$('savedList').innerHTML='<p style="color:var(--mut);margin:4px 0">Nenhuma oferta salva. Comece por Novo produto e salve no fim.</p>';return}
+  $('savedList').innerHTML=ks.map(k=>`<button class="pick" type="button" data-k="${esc(k)}"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#1b2024"/><path d="M13 30h18M16 24h12M19 18h6" stroke="#8d979f" stroke-width="3" stroke-linecap="round"/></svg><div><b>${esc(k)}</b><span>${esc(o[k].cur)} ${esc(o[k].price)}</span></div><span class="go">›</span></button>`).join('');
+}
+$('home').addEventListener('click',e=>{
+  const k=e.target.closest('[data-k]');if(k){load(k.dataset.k,0);showApp(true);return}
+  const b=e.target.closest('[data-go]');if(!b)return;
+  if(b.dataset.go==='saved'){savedList();$('savedList').hidden=!$('savedList').hidden;return}
+  if(b.dataset.go==='new'){blank(0);showApp(true);$('price').focus();return}
+  if(b.dataset.go==='diag'){let last='';try{last=localStorage.getItem('reguaFunilUltima')||''}catch(e){}if(saved[last])load(last,3);else blank(0);showApp(true)}
+});
+$('backBtn').addEventListener('click',()=>showApp(false));
+window.addEventListener('hashchange',()=>showApp(location.hash==='#regua'));
+function blank(p){fill(BLANK);current='';stage=null;$('offerName').textContent='Novo produto';$('saveName').value='';renderChips();setPane(p);calc()}
+
+/* offers */
+function renderChips(){const o=all();$('chips').innerHTML=Object.keys(o).map(k=>`<button type="button" class="chip${k===current?' on':''}" data-k="${esc(k)}">${esc(k)}</button>`).join('')}
+function fill(o){FIELDS.forEach(f=>{if($(f))$(f).value=o[f]===undefined||o[f]===null?'':o[f]});syncSeg()}
+function load(k,p){const o=all()[k];if(!o)return;current=k;stage=null;fill(o);$('offerName').textContent=k;$('saveName').value=k;try{localStorage.setItem('reguaFunilUltima',k)}catch(e){}renderChips();setPane(p||0);calc()}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)load(b.dataset.k,pane)});
+
+/* steps */
+function setPane(p){pane=Math.max(0,Math.min(3,p));document.querySelectorAll('[data-pane]').forEach(el=>el.hidden=+el.dataset.pane!==pane);document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',+t.dataset.p===pane);t.classList.toggle('ok',+t.dataset.p<pane)});$('prevB').disabled=pane===0;$('prevB').style.visibility=pane===0?'hidden':'visible';$('nextB').textContent=pane===3?'Ver funil':'Próximo'}
+document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)setPane(+t.dataset.p)});
+$('prevB').addEventListener('click',()=>setPane(pane-1));
+$('nextB').addEventListener('click',()=>{if(pane<3)setPane(pane+1);else $('funnel').scrollIntoView({behavior:'smooth',block:'start'})});
+function syncSeg(){[['platSeg','plat'],['nicheSeg','niche']].forEach(([s,f])=>$(s).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===$(f).value)));$('fxL').hidden=$('cur').value==='USD'||$('cur').value==='BRL'}
+$('platSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('plat').value=b.dataset.v;if(b.dataset.v==='hotmart'){$('feePct').value=9.9;$('feeFix').value=''}if(b.dataset.v==='gg'){$('feePct').value='';$('feeFix').value='';$('feePct').focus()}syncSeg();calc()});
+$('nicheSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('niche').value=b.dataset.v;const v=NICHE[b.dataset.v];$('rCon').value=v[0];$('rPage').value=v[1];$('rCk').value=v[2];syncSeg();calc()});
+
+/* model */
+const bandLow=(v,t)=>v<=t[0]?0:v<=t[1]?1:v<=t[2]?2:v<=t[3]?3:4;
+const bandHigh=(v,t)=>v>=t[0]?0:v>=t[1]?1:v>=t[2]?2:v>=t[3]?3:4;
+function model(){
+  const P=n('price'),cur=$('cur').value,brl=n('brl');
+  let fx=cur==='USD'?1:cur==='BRL'?brl:n('fx');
+  const plat=$('plat').value,notes=[];
+  const priceBRL=cur==='BRL'?P:(fx>0&&brl>0?P/fx*brl:NaN);
+  let feePct=n('feePct')/100,feeFix=n('feeFix');
+  if(plat==='hotmart'){
+    if(isFinite(priceBRL)&&priceBRL<=10){feePct=0.2;feeFix=0;notes.push('Hotmart: venda de até R$ 10 paga 20%.')}
+    else{feePct=0.099;feeFix=cur==='BRL'?2.49:(brl>0&&fx>0?2.49/brl*fx:0)}
+    if(cur!=='BRL')notes.push('Hotmart em outra moeda: estimei pela tabela BR. Confira no painel da Hotmart.');
+  }else if(!(n('feePct')>0||n('feeFix')>0))notes.push('A taxa está zerada. Preencha para o empate ficar real.');
+  const fee=P*feePct+feeFix;
+  const bump=n('bumpP')*n('bumpR')/100*(1-feePct);
+  const up=n('upR')/100*Math.max(0,n('upP')*(1-feePct)-feeFix);
+  const net=P-fee+bump+up,B=Math.max(0,net);
+  let T=P*n('goal')/100;
+  if(T>B&&B>0){notes.push('A meta passava do empate: usei 70% do empate.');T=B*0.7}
+  if(P>0&&fee/P>0.2)notes.push(`A taxa come ${pct(fee/P)} do preço.`);
+  const mk=MKT[$('mkt').value];
+  const conv=v=>mk.c===cur?v:(mk.c==='USD'?v*fx:(brl>0?v/brl*fx:NaN));
+  return {P,cur,fx,fee,net,B,T,rCon:n('rCon')/100,rPage:n('rPage')/100,rCk:n('rCk')/100,mk,conv,notes,est:bump+up};
+}
+const costT=(T,B)=>[T*0.7,T,T+(B-T)/2,B];
+function meters(m){
+  const vV=m.rPage*m.rCk,c4=Math.min(m.rCon,0.75);
+  return [
+    {st:0,k:'cpm',name:'CPM',kind:'low',t:m.mk.cpm.map(m.conv),u:'c',why:`Custo para aparecer mil vezes. Faixa de mercado: ${m.mk.label}. Alto = público, leilão ou época cara.`},
+    {st:0,k:'ctr',name:'CTR no link',kind:'high',t:[0.025,0.015,0.01,0.007],u:'p',why:'De quem vê o anúncio, quantos clicam. Baixo = o criativo não prende.'},
+    {st:0,k:'cpc',name:'CPC no link',kind:'low',t:m.mk.cpc.map(m.conv),u:'c',why:'Custo por clique: junta CPM e CTR. Faixa de mercado.'},
+    {st:1,k:'con',name:'Clique → visita',kind:'high',t:[0.85,m.rCon,c4-0.1,c4-0.2],u:'p',why:'Quem clicou e viu a página. Baixa = página lenta, redirecionamento ou clique acidental.'},
+    {st:1,k:'cpv',name:'Custo por visita',kind:'low',t:costT(m.T*vV,m.B*vV),u:'c',why:`Limite = custo por venda × ${pct(vV)} (visita → venda). É a regra dos 4% ajustada ao seu funil.`},
+    {st:1,k:'pk',name:'Visita → checkout',kind:'high',t:[m.rPage*1.3,m.rPage,m.rPage*0.8,m.rPage*0.6],u:'p',why:'Baixa = a página não convence. Olhe no Clarity, teste bônus e prova, faça A/B.'},
+    {st:2,k:'cic',name:'Custo por checkout',kind:'low',t:costT(m.T*m.rCk,m.B*m.rCk),u:'c',why:`Limite = custo por venda × ${pct(m.rCk)} (checkout → venda). É a regra dos 23% ajustada.`},
+    {st:2,k:'ck',name:'Checkout → venda',kind:'high',t:[m.rCk*1.3,m.rCk,m.rCk*0.8,m.rCk*0.6],u:'p',why:'Baixa = preço, forma de pagamento, moeda, boleto ou OXXO que não é pago.'},
+    {st:3,k:'cpa',name:'Custo por venda',kind:'low',t:costT(m.T,m.B),u:'c',why:`Meta ${fmt(m.T,m.cur)}. Empate ${fmt(m.B,m.cur)} = preço − taxa${m.est>0?' + esteira':''}. Acima disso é prejuízo.`}
+  ];
+}
+const STAGES=[{n:'Anúncio',main:'cpc'},{n:'Página',main:'cpv'},{n:'Checkout',main:'cic'},{n:'Venda',main:'cpa'}];
+function actual(m){
+  if(!has('dSpend'))return null;
+  const sp=n('dSpend')*($('dCur').value==='usd'?m.fx:1);
+  const imp=n('dImp'),clk=n('dClk'),lpv=n('dLpv'),ic=n('dIc'),buy=n('dBuy'),d=(a,b)=>b>0?a/b:NaN;
+  return {sp,lpv,ic,buy,cpm:d(sp,imp)*1000,ctr:d(clk,imp),cpc:d(sp,clk),con:d(lpv,clk),cpv:d(sp,lpv),pk:d(ic,lpv),cic:d(sp,ic),ck:d(buy,ic),cpa:d(sp,buy),rev:buy*m.net};
+}
+const show=(v,u,cur)=>u==='p'?pct(v):fmt(v,cur);
+
+function calc(){
+  const m=model(),a=actual(m),L=meters(m);
+  $('feeWarn').textContent=m.notes.join(' ');
+  const R=L.map(x=>{const t=x.t.map(v=>isFinite(v)?v:0),val=a?a[x.k]:NaN;return {x,t,val,b:isFinite(val)?(x.kind==='low'?bandLow(val,t):bandHigh(val,t)):-1}});
+  const by={};R.forEach(r=>by[r.x.k]=r);
+  const profit=a?a.rev-a.sp:NaN;
+  $('kpis').innerHTML=[
+    `<div class="kpi goal"><span>Meta por venda</span><b class="num">${fmt(m.T,m.cur)}</b><span>${m.P>0?pct(m.T/m.P)+' do preço':'coloque o preço'}</span></div>`,
+    `<div class="kpi"><span>Empate por venda</span><b class="num">${fmt(m.B,m.cur)}</b><span>o que sobra de cada cliente</span></div>`,
+    `<div class="kpi"><span>Taxa da plataforma</span><b class="num">${fmt(m.fee,m.cur)}</b><span>${m.P>0?pct(m.fee/m.P)+' do preço':'–'}</span></div>`,
+    a?`<div class="kpi ${profit<0?'bad':'goal'}"><span>Resultado da campanha</span><b class="num">${fmt(profit,m.cur)}</b><span>${a.buy} venda(s) · gasto ${fmt(a.sp,m.cur)}</span></div>`:''
+  ].join('');
+  /* funnel stations */
+  $('funnel').innerHTML=STAGES.map((s,i)=>{
+    const rs=R.filter(r=>r.x.st===i),worst=Math.max(-1,...rs.map(r=>r.b)),mr=by[s.main];
+    const val=isFinite(mr.val)?show(mr.val,mr.x.u,m.cur):show(mr.t[1],mr.x.u,m.cur);
+    const sub=isFinite(mr.val)?mr.x.name:`${mr.x.name} · ideal (sem dados)`;
+    return `<button type="button" class="st${stage===i?' on':''}" data-s="${i}"><small>${i+1}. ${s.n}</small><b class="num">${val}</b><span class="tg">${esc(sub)}</span><span class="lamp" style="background:${worst>=0?HEX[worst]:'var(--line)'}"></span></button>`;
+  }).join('');
+  /* diagnosis */
+  let dcol='var(--mut)',title,txt,focus=null;
+  if(!(m.P>0)){title='Comece pelo preço';txt='Coloque o preço do produto no passo 1 e as réguas aparecem.'}
+  else if(!a){title='Limites prontos';txt='As réguas já mostram até onde pagar em cada etapa. Vá ao passo 4 e cole os números da campanha para acender o funil.'}
+  else{
+    const order=['cpm','ctr','con','pk','ck'];
+    const ACT={cpm:'Leilão caro: teste público mais aberto, outro posicionamento ou espere passar a época cara.',ctr:'Criativo: gancho novo nos 3 primeiros segundos, outro ângulo de dor.',con:'Página: velocidade, redirecionamento, posicionamentos com clique acidental.',pk:'Página: bônus, prova, clareza da oferta. Clarity e teste A/B.',ck:'Checkout: preço, pagamento, moeda local, boleto ou OXXO não pago.'};
+    const LBL={cpm:'CPM',ctr:'CTR',con:'Clique → visita',pk:'Visita → checkout',ck:'Checkout → venda'};
+    const red=order.find(k=>by[k].b>=3),warn=order.find(k=>by[k].b===2),cb=by.cpa.b;
+    if(red){dcol=HEX[by[red].b];title=`Gargalo: ${LBL[red]}`;txt=ACT[red];focus=by[red].x.st}
+    else if(cb>=3){dcol=HEX[cb];title='O funil converte, mas a venda não fecha a conta';txt='O tráfego está caro para este preço. Teste subir o preço ou montar order bump e upsell'+(warn?`. Depois, melhore ${LBL[warn]}.`:'.');focus=3}
+    else if(warn){dcol=HEX[2];title=`Atenção: ${LBL[warn]}`;txt=ACT[warn];focus=by[warn].x.st}
+    else if(cb>=0){dcol=HEX[cb];title='Funil saudável';txt='Nenhuma etapa no limite. Escale com calma e acompanhe.'}
+    else{title='Ainda sem venda para medir';txt='As etapas de cima estão ok. Falta volume para medir checkout e venda.'}
+    if(a.lpv<100||a.ic<20)txt+=` Amostra pequena (${a.lpv} visitas, ${a.ic} checkouts): espere ~100 visitas e ~20 checkouts antes de decidir.`;
+  }
+  $('diag').innerHTML=`<span class="dot" style="background:${dcol}"></span><div><h3>${esc(title)}</h3><p>${esc(txt)}</p></div>`;
+  if(stage===null)stage=focus===null?3:focus;
+  window.__s={m,a,R,title};
+  drawMeters();
+}
+function drawMeters(){
+  const {m,R}=window.__s;
+  document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',+b.dataset.s===stage));
+  const a=window.__s.a;
+  const top=a?'':`<div class="nodata"><div><b>Sem números da campanha</b><span>Os ponteiros e o valor real aparecem quando você preenche o passo 4.</span></div><button class="btn main" type="button" id="goData">Preencher números</button></div>`;
+  $('meters').innerHTML=top+R.filter(r=>r.x.st===stage).map(({x,t,val,b})=>{
+    const low=x.kind==='low',max=Math.max(low?t[3]*1.35:t[0]*1.35,isFinite(val)?val*1.06:0,1e-9);
+    const ed=low?[0,...t,max]:[0,t[3],t[2],t[1],t[0],max],cs=low?COL:[...COL].reverse();
+    const segs=ed.slice(1).map((e,i)=>`<div style="width:${(Math.max(0,e-ed[i])/max*100).toFixed(2)}%;background:${cs[i]}"></div>`).join('');
+    const pin=isFinite(val)?`<span class="pin" style="left:${Math.max(1,Math.min(99,val/max*100))}%"></span>`:'';
+    const sign=low?'até':'acima de';
+    return `<article class="m"><div class="mh"><h3>${esc(x.name)}</h3><span>${b>=0?`<span class="tag" style="background:${TAGBG[b]}">${NAMES[b]}</span>`:''}<span class="v num">${isFinite(val)?show(val,x.u,m.cur):''}</span></span></div>
+    <div class="rbw"><div class="rb" role="img" aria-label="Faixas de ${esc(x.name)}">${segs}</div>${pin}</div>
+    <div class="ticks">${t.map((v,i)=>`<div>${NAMES[i]}<b class="num">${sign} ${show(v,x.u,m.cur)}</b></div>`).join('')}</div>
+    ${a&&!isFinite(val)?'<p class="why" style="color:#ffd7a8">Falta um número no passo 4 para calcular esta métrica.</p>':''}<p class="why">${esc(x.why)}</p></article>`;
+  }).join('');
+  const g=$('goData');if(g)g.addEventListener('click',()=>{setPane(3);document.querySelector('.steps').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('dSpend').focus(),400)});
+}
+$('funnel').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){stage=+b.dataset.s;drawMeters()}});
+
+$('ins').addEventListener('input',e=>{
+  const id=e.target.id;
+  if(['rCon','rPage','rCk'].includes(id)){$('niche').value='custom';syncSeg()}
+  if(['feePct','feeFix'].includes(id)&&$('plat').value==='hotmart'){$('plat').value='custom';syncSeg()}
+  if(id==='cur'){if($('cur').value==='USD')$('fx').value=1;syncSeg()}
+  if(id.startsWith('d'))stage=null;
+  calc();
+});
+$('clearD').addEventListener('click',()=>{['dSpend','dImp','dClk','dLpv','dIc','dBuy'].forEach(f=>$(f).value='');stage=null;calc()});
+$('saveBtn').addEventListener('click',()=>{
+  const k=$('saveName').value.trim();
+  if(!k){$('saveMsg').textContent='Dê um nome para salvar.';return}
+  const o={};FIELDS.forEach(f=>o[f]=$(f).value);saved[k]=o;
+  try{localStorage.setItem('reguaFunilOfertas',JSON.stringify(saved));localStorage.setItem('reguaFunilUltima',k);$('saveMsg').textContent='Salva neste navegador.'}catch(e){$('saveMsg').textContent='Este navegador não deixou salvar.'}
+  current=k;$('offerName').textContent=k;renderChips();
+});
+$('delBtn').addEventListener('click',()=>{
+  if(!saved[current]){$('saveMsg').textContent='Só dá para apagar ofertas que você salvou.';return}
+  delete saved[current];try{localStorage.setItem('reguaFunilOfertas',JSON.stringify(saved))}catch(e){}
+  try{if(localStorage.getItem('reguaFunilUltima')===current)localStorage.removeItem('reguaFunilUltima')}catch(e){}blank(0);$('saveMsg').textContent='Apagada.';
+});
+$('copyBtn').addEventListener('click',async()=>{
+  const {m,a,R,title}=window.__s,ico=['🟢','🟡','🟠','🔴','⚫'];
+  const lines=[`**Régua do Funil · ${current||'Novo produto'}**`,`Preço ${fmt(m.P,m.cur)} · taxa ${fmt(m.fee,m.cur)} · meta ${fmt(m.T,m.cur)} · empate ${fmt(m.B,m.cur)}`];
+  R.forEach(r=>lines.push(`${r.x.name}: ideal ${show(r.t[1],r.x.u,m.cur)} · limite ${show(r.t[3],r.x.u,m.cur)}${isFinite(r.val)?` → ${show(r.val,r.x.u,m.cur)} ${ico[r.b]}`:''}`));
+  if(a)lines.push(`**${title}**`);
+  try{await navigator.clipboard.writeText(lines.join('\n'));$('copyMsg').textContent='Copiado.'}catch(e){$('copyMsg').textContent='Não deu para copiar aqui.'}
+});
+
+blank(0);
+showApp(false);
+}
+</script>
+</body>
+</html>
