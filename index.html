@@ -753,6 +753,10 @@ html.lb-lock,html.lb-lock body{overflow:hidden}
 
 <script>
 /* ====== LINKS DE CHECKOUT (pegar aquí) ====== */
+/* Evento CliqueComprar no pixel da Meta: mede quem clicou para ir ao checkout (antes do checkout carregar). Não bloqueia o link. */
+window.__goCk=function(url,plan){var done=false;function nav(){if(done)return;done=true;window.location.href=url;}
+  try{if(window.fbq){fbq('trackCustom','CliqueComprar',{plano:plan||''});setTimeout(nav,150);return;}}catch(e){}
+  nav();};
 var CHECKOUT = {
   basico:   "https://pay.hotmart.com/J108601689O?off=6vl46zxb",   // Plan Básico US$ 4,90
   completo: "https://pay.hotmart.com/J108601689O?off=gbrr4oxl",   // Plan Completo US$ 8,90
@@ -767,7 +771,7 @@ var CHECKOUT = {
   function go(e){
     var el=e.currentTarget, url=el.getAttribute('data-checkout');
     if(el.getAttribute('data-plan')==='basico' && CHECKOUT.promo && window.__showUpsell){ e.preventDefault(); window.__showUpsell(); return; }
-    if(url){e.preventDefault(); var q=location.search.replace(/^\?/,''); if(q) url+=(url.indexOf('?')>-1?'&':'?')+q; window.location.href=url; return;}
+    if(url){e.preventDefault(); var q=location.search.replace(/^\?/,''); if(q) url+=(url.indexOf('?')>-1?'&':'?')+q; window.__goCk(url, el.getAttribute('data-plan')); return;}
     if(!plans) return; e.preventDefault(); plans.scrollIntoView({behavior:'smooth',block:'start'});
   }
   document.querySelectorAll('[data-pv-cta]').forEach(function(b){b.addEventListener('click',go);});
@@ -804,8 +808,8 @@ var CHECKOUT = {
     try{ history.pushState({up:1},'',location.href); pushed=true; }catch(e){ pushed=false; }
     setTimeout(function(){ try{ yes.focus({preventScroll:true}); }catch(e){} },80); };
   window.addEventListener('popstate',function(){ if(isOpen){ pushed=false; closeUI(); } });
-  yes.addEventListener('click',function(e){ e.preventDefault(); if(CHECKOUT.promo) window.location.href=withQ(CHECKOUT.promo); });
-  no.addEventListener('click',function(e){ e.preventDefault(); if(CHECKOUT.basico) window.location.href=withQ(CHECKOUT.basico); });
+  yes.addEventListener('click',function(e){ e.preventDefault(); if(CHECKOUT.promo) window.__goCk(withQ(CHECKOUT.promo),'promo'); });
+  no.addEventListener('click',function(e){ e.preventDefault(); if(CHECKOUT.basico) window.__goCk(withQ(CHECKOUT.basico),'basico'); });
   document.getElementById('upClose').addEventListener('click',close);
   up.addEventListener('click',function(e){ if(e.target===up) close(); });
   document.addEventListener('keydown',function(e){ if(!isOpen) return;
