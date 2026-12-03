@@ -87,6 +87,7 @@ button{cursor:pointer}
 <style>
 #app{padding-bottom:40px}
 .bar0{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar0>.fbtn{margin-left:auto}
 .bar0 .l{display:flex;gap:12px;align-items:center}
 .bar0 h2{font-size:22px}
 .back{background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;font-size:20px}
@@ -125,6 +126,7 @@ button{cursor:pointer}
 <section id="app" hidden aria-label="Régua">
   <div class="bar0">
     <div class="l"><button class="back" id="backBtn" type="button" aria-label="Voltar ao início">‹</button><h2 id="offerName">Régua do Funil</h2></div>
+    <button class="fbtn" id="addBtn" type="button" style="background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600">+ Lançar métricas</button>
     <div class="filt" id="filt">
       <select id="fCamp" aria-label="Campanha"></select>
       <select id="fSet" aria-label="Conjunto"></select>
@@ -169,8 +171,8 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
       <div class="tabs" role="tablist">
         <button class="tab on" type="button" data-p="0"><i>1</i>Produto</button>
         <button class="tab" type="button" data-p="1"><i>2</i>Taxa</button>
-        <button class="tab" type="button" data-p="2"><i>3</i>Funil</button>
-        <button class="tab" type="button" data-p="3"><i>4</i>Campanha</button>
+        <button class="tab" type="button" data-p="2"><i>3</i>Médias</button>
+        <button class="tab" type="button" data-p="3"><i>4</i>Métricas</button>
       </div>
       <div id="ins">
         <div class="pane" data-pane="0">
@@ -220,10 +222,9 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
           <p class="hint">CPM e CPC dependem do país e do posicionamento, não do preço. Brasil 2026: feed R$ 15–35, stories/reels R$ 8–20, CPC R$ 0,80–2,50. LATAM: a partir das contas de vocês.</p>
         </div>
         <div class="pane" data-pane="3" hidden>
-          <h3>Campanhas, conjuntos e anúncios</h3><p class="sub">Lance cada anúncio (ou a campanha inteira) com o período em que rodou. Os filtros lá em cima somam o que você escolher.</p>
-          <div class="regs" id="regList"></div>
-          <div class="regform">
-            <h3 style="font-size:16px" id="regTitle">Novo registro</h3>
+          <h3>Lançar métricas</h3><p class="sub">Copie do Gerenciador de Anúncios e da sua plataforma de vendas: impressões, cliques, visualizações da página, checkouts e vendas. Lance por dia para poder filtrar por data.</p>
+          <div class="regform" style="border-top:0;padding-top:0">
+            <h3 style="font-size:16px" id="regTitle">Novo lançamento</h3>
             <div class="f" style="margin-top:10px">
               <label class="full">Campanha<input id="rCamp" type="text" maxlength="60" placeholder="Ex.: FALLAS_DEZ_CBO_BIDCAP"></label>
               <label>Conjunto (opcional)<input id="rSet" type="text" maxlength="60"></label>
@@ -240,8 +241,10 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
             </div>
             <p class="hint">Não lance a campanha inteira e os anúncios dela ao mesmo tempo: os números somariam duas vezes. Vendas: use as da plataforma (o pixel pode contar 2 compras do mesmo cliente).</p>
             <p class="hint" id="regMsg" style="color:#ffd7a8"></p>
-            <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn main" id="regAdd" type="button">Adicionar registro</button><button class="btn" id="regCancel" type="button" hidden>Cancelar edição</button></div>
+            <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn main" id="regAdd" type="button">Adicionar lançamento</button><button class="btn" id="regCancel" type="button" hidden>Cancelar edição</button></div>
           </div>
+          <h3 style="font-size:16px;margin-top:20px">Lançados</h3>
+          <div class="regs" id="regList" style="margin-top:10px"></div>
         </div>
       </div>
       <div class="nav" style="padding:0 18px 18px"><button class="btn" id="prevB" type="button">Voltar</button><button class="btn main" id="nextB" type="button">Próximo</button></div>
@@ -490,7 +493,7 @@ function drawMeters(){
   const {m,R}=window.__s;
   document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',+b.dataset.s===stage));
   const a=window.__s.a;
-  const top=a?'':`<div class="nodata"><div><b>${regs.length?'Nada neste filtro':'Sem números da campanha'}</b><span>${regs.length?'Mude a campanha, o conjunto, o anúncio ou o período lá em cima.':'Os ponteiros aparecem quando você lança os números no passo 4.'}</span></div><button class="btn main" type="button" id="goData">Preencher números</button></div>`;
+  const top=a?'':`<div class="nodata"><div><b>${regs.length?'Nada neste filtro':'Sem números da campanha'}</b><span>${regs.length?'Mude a campanha, o conjunto, o anúncio ou o período lá em cima.':'Clique em “+ Lançar métricas” e coloque impressões, cliques, visualizações, checkouts e vendas.'}</span></div><button class="btn main" type="button" id="goData">Preencher números</button></div>`;
   $('meters').innerHTML=top+R.filter(r=>r.x.st===stage).map(({x,t,val,b})=>{
     const low=x.kind==='low',max=Math.max(low?t[3]*1.35:t[0]*1.35,isFinite(val)?val*1.06:0,1e-9);
     /* verde sempre à esquerda: nas métricas em que maior é melhor, o eixo vai do maior (esq.) ao menor (dir.) */
@@ -541,7 +544,7 @@ $('copyBtn').addEventListener('click',async()=>{
 /* registros + filtros */
 function persist(){if(current&&saved[current]){saved[current].regs=JSON.parse(JSON.stringify(regs));try{localStorage.setItem('reguaFunilOfertas',JSON.stringify(saved))}catch(e){}}}
 function resetFlt(){flt={camp:'',set:'',ad:'',from:'',to:''};calOpen=false;$('cal').hidden=true;calMonth=null}
-function resetForm(){editIdx=-1;['rCamp','rSet','rAd','rIni','rFim',...DF].forEach(f=>$(f).value='');$('dCur').value='usd';$('regTitle').textContent='Novo registro';$('regAdd').textContent='Adicionar registro';$('regCancel').hidden=true;$('regMsg').textContent=''}
+function resetForm(){editIdx=-1;['rCamp','rSet','rAd','rIni','rFim',...DF].forEach(f=>$(f).value='');$('dCur').value='usd';$('regTitle').textContent='Novo lançamento';$('regAdd').textContent='Adicionar lançamento';$('regCancel').hidden=true;$('regMsg').textContent=''}
 const fd=d=>d?d.split('-').reverse().slice(0,2).join('/'):'';
 function fltLabel(){const p=[flt.ad||flt.set||flt.camp||'todas as campanhas'];if(flt.from)p.push(flt.from===flt.to?fd(flt.from):fd(flt.from)+' a '+fd(flt.to));return p.join(' · ')}
 const uniq=a=>[...new Set(a.filter(Boolean))];
@@ -556,7 +559,7 @@ function renderFilters(){
   if(calOpen)drawCal();
 }
 function renderRegs(){
-  $('regList').innerHTML=regs.length?regs.map((r,i)=>{const on=inFlt(r);return `<div class="reg${on?'':' off'}"><b>${esc([r.camp,r.set,r.ad].filter(Boolean).join(' › '))}</b><div class="acts"><button type="button" data-e="${i}">Editar</button><button type="button" data-x="${i}">Apagar</button></div><span>${r.ini?esc(fd(r.ini)+(r.fim&&r.fim!==r.ini?' a '+fd(r.fim):'')):'sem data'} · gasto ${esc(r.cur==='usd'?'US$ ':'')}${esc(String(r.sp))} · ${esc(String(r.lpv))} visualizações · ${esc(String(r.ic))} checkouts · ${esc(String(r.buy))} vendas</span></div>`}).join(''):'<p class="hint" style="margin:0">Nenhum registro ainda.</p>';
+  $('regList').innerHTML=regs.length?regs.map((r,i)=>{const on=inFlt(r);return `<div class="reg${on?'':' off'}"><b>${esc([r.camp,r.set,r.ad].filter(Boolean).join(' › '))}</b><div class="acts"><button type="button" data-e="${i}">Editar</button><button type="button" data-x="${i}">Apagar</button></div><span>${r.ini?esc(fd(r.ini)+(r.fim&&r.fim!==r.ini?' a '+fd(r.fim):'')):'sem data'} · gasto ${esc(r.cur==='usd'?'US$ ':'')}${esc(String(r.sp))} · ${esc(String(r.lpv))} visualizações · ${esc(String(r.ic))} checkouts · ${esc(String(r.buy))} vendas</span></div>`}).join(''):'<p class="hint" style="margin:0">Nada lançado ainda.</p>';
 }
 function refresh(){stage=null;renderFilters();renderRegs();calc()}
 ['fCamp','fSet','fAd'].forEach((id,i)=>$(id).addEventListener('change',()=>{const k=['camp','set','ad'][i];flt[k]=$(id).value;if(i===0){flt.set='';flt.ad=''}if(i===1)flt.ad='';refresh()}));
@@ -566,12 +569,12 @@ $('regAdd').addEventListener('click',()=>{
   let ini=$('rIni').value,fim=$('rFim').value;if(ini&&fim&&fim<ini)[ini,fim]=[fim,ini];if(!ini&&fim){ini=fim}
   const r={camp,set:$('rSet').value.trim(),ad:$('rAd').value.trim(),ini,fim:fim||ini,sp:n('dSpend'),cur:$('dCur').value,imp:n('dImp'),clk:n('dClk'),lpv:n('dLpv'),ic:n('dIc'),buy:n('dBuy')};
   if(editIdx>=0)regs[editIdx]=r;else regs.push(r);
-  persist();resetForm();refresh();$('regMsg').textContent=current&&saved[current]?'Registro salvo.':'Registro adicionado. Salve a oferta para guardar.';
+  persist();resetForm();refresh();$('regMsg').textContent=current&&saved[current]?'Lançamento salvo.':'Lançamento adicionado. Salve a oferta para guardar.';
 });
 $('regCancel').addEventListener('click',resetForm);
 $('regList').addEventListener('click',e=>{
   const ed=e.target.closest('[data-e]'),x=e.target.closest('[data-x]');
-  if(ed){const r=regs[+ed.dataset.e];editIdx=+ed.dataset.e;$('rCamp').value=r.camp;$('rSet').value=r.set;$('rAd').value=r.ad;$('rIni').value=r.ini||'';$('rFim').value=r.fim||'';$('dSpend').value=r.sp;$('dCur').value=r.cur;$('dImp').value=r.imp;$('dClk').value=r.clk;$('dLpv').value=r.lpv;$('dIc').value=r.ic;$('dBuy').value=r.buy;$('regTitle').textContent='Editando registro';$('regAdd').textContent='Salvar alteração';$('regCancel').hidden=false;$('rCamp').focus()}
+  if(ed){const r=regs[+ed.dataset.e];editIdx=+ed.dataset.e;$('rCamp').value=r.camp;$('rSet').value=r.set;$('rAd').value=r.ad;$('rIni').value=r.ini||'';$('rFim').value=r.fim||'';$('dSpend').value=r.sp;$('dCur').value=r.cur;$('dImp').value=r.imp;$('dClk').value=r.clk;$('dLpv').value=r.lpv;$('dIc').value=r.ic;$('dBuy').value=r.buy;$('regTitle').textContent='Editando lançamento';$('regAdd').textContent='Salvar alteração';$('regCancel').hidden=false;$('rCamp').focus()}
   if(x){if(x.dataset.c!=='1'){x.dataset.c='1';x.textContent='Confirmar';return}regs.splice(+x.dataset.x,1);persist();resetForm();refresh()}
 });
 /* calendário */
@@ -587,6 +590,7 @@ function drawCal(){
   h+=`</div><div class="calf"><span><i class="k"></i>dias com campanha</span><button class="btn" type="button" id="calAll" style="min-height:36px;padding:6px 10px;white-space:nowrap;font-size:13px">Todo o período</button></div><p class="hint" style="margin:8px 0 0">Clique no 1º e no último dia. Registros que tocam o período entram inteiros.</p>`;
   $('cal').innerHTML=h;
 }
+$('addBtn').addEventListener('click',()=>{setPane(3);document.querySelector('.steps').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('rCamp').focus(),350)});
 $('calBtn').addEventListener('click',()=>{calOpen=!calOpen;$('cal').hidden=!calOpen;if(calOpen)drawCal()});
 $('cal').addEventListener('click',e=>{
   const m=e.target.closest('[data-m]'),d=e.target.closest('[data-d]');
