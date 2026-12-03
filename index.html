@@ -289,6 +289,7 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
 .pin{position:absolute;top:-7px;width:4px;height:30px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px var(--pan);transform:translateX(-50%);transition:left .45s cubic-bezier(.3,.8,.3,1)}
 .ticks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:13px;color:var(--mut)}
 .ticks b{display:block;color:var(--ink);font-weight:500}
+.ticks i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
 .ticks .num{white-space:normal}
 .raw{font-size:13px;color:var(--mut);margin:4px 0 0}
 .raw b{color:var(--ink);font-weight:600}
@@ -496,15 +497,15 @@ function drawMeters(){
   const top=a?'':`<div class="nodata"><div><b>${regs.length?'Nada neste filtro':'Sem números da campanha'}</b><span>${regs.length?'Mude a campanha, o conjunto, o anúncio ou o período lá em cima.':'Clique em “+ Lançar métricas” e coloque impressões, cliques, visualizações, checkouts e vendas.'}</span></div><button class="btn main" type="button" id="goData">Preencher números</button></div>`;
   $('meters').innerHTML=top+R.filter(r=>r.x.st===stage).map(({x,t,val,b})=>{
     const low=x.kind==='low',max=Math.max(low?t[3]*1.35:t[0]*1.35,isFinite(val)?val*1.06:0,1e-9);
-    /* verde sempre à esquerda: nas métricas em que maior é melhor, o eixo vai do maior (esq.) ao menor (dir.) */
+    /* 5 faixas do mesmo tamanho, alinhadas com os nomes; o ponteiro anda dentro da faixa */
     const ed=low?[0,...t,max]:[max,t[0],t[1],t[2],t[3],0];
-    const segs=ed.slice(1).map((e,i)=>`<div style="width:${(Math.abs(e-ed[i])/max*100).toFixed(2)}%;background:${COL[i]}"></div>`).join('');
-    const pos=isFinite(val)?(low?val/max:(max-val)/max)*100:null;
+    const segs=COL.map(c=>`<div style="width:20%;background:${c}"></div>`).join('');
+    let pos=null;if(isFinite(val)){const bi=low?bandLow(val,t):bandHigh(val,t),a0=ed[bi],a1=ed[bi+1];const fr=a1===a0?0.5:Math.max(0,Math.min(1,(val-a0)/(a1-a0)));pos=(bi+fr)*20}
     const pin=pos!==null?`<span class="pin" style="left:${Math.max(1,Math.min(99,pos))}%"></span>`:'';
     const sign=low?'até':'acima de';
     return `<article class="m"><div class="mh"><h3>${esc(x.name)}</h3><span>${b>=0?`<span class="tag" style="background:${TAGBG[b]}">${NAMES[b]}</span>`:''}<span class="v num">${isFinite(val)?show(val,x.u,m.cur):''}</span></span></div>${rawLine(x.k,a,m.cur)}
     <div class="rbw"><div class="rb" role="img" aria-label="Faixas de ${esc(x.name)}">${segs}</div>${pin}</div>
-    <div class="ticks">${NAMES.map((nm,i)=>{const f=v=>show(v,x.u,m.cur);const txt=i===0?(low?'até '+f(t[0]):'acima de '+f(t[0])):i===4?(low?'acima de '+f(t[3]):'abaixo de '+f(t[3])):(low?f(t[i-1])+' a '+f(t[i]):f(t[i])+' a '+f(t[i-1]));return `<div>${nm}<b class="num" style="white-space:normal">${txt}</b></div>`}).join('')}</div>
+    <div class="ticks">${NAMES.map((nm,i)=>{const f=v=>show(v,x.u,m.cur);const txt=i===0?(low?'até '+f(t[0]):'acima de '+f(t[0])):i===4?(low?'acima de '+f(t[3]):'abaixo de '+f(t[3])):(low?f(t[i-1])+' a '+f(t[i]):f(t[i])+' a '+f(t[i-1]));return `<div><i style="background:${COL[i]}"></i>${nm}<b class="num" style="white-space:normal">${txt}</b></div>`}).join('')}</div>
     ${a&&!isFinite(val)?'<p class="why" style="color:#ffd7a8">Falta um número no passo 4 para calcular esta métrica.</p>':''}<p class="why">${esc(x.why)}</p></article>`;
   }).join('');
   const g=$('goData');if(g)g.addEventListener('click',()=>{setPane(3);document.querySelector('.steps').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('dSpend').focus(),400)});
