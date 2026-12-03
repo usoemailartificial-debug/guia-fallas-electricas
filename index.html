@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Régua do Funil</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0f11'/%3E%3Crect x='12' y='14' width='40' height='8' rx='3' fill='%232fbf71'/%3E%3Crect x='12' y='28' width='40' height='8' rx='3' fill='%23e2bd2a'/%3E%3Crect x='12' y='42' width='40' height='8' rx='3' fill='%23e8251a'/%3E%3Crect x='34' y='9' width='4' height='46' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0c0f11"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0f11'/%3E%3Crect x='12' y='14' width='40' height='8' rx='3' fill='%232fbf71'/%3E%3Crect x='12' y='28' width='40' height='8' rx='3' fill='%23e2bd2a'/%3E%3Crect x='12' y='42' width='40' height='8' rx='3' fill='%23e8251a'/%3E%3Crect x='34' y='9' width='4' height='46' rx='2' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -828,5 +828,5 @@ blank(0);
 showApp(false);
 }
 </script>
-</body>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('/sw.js').catch(()=>{})}</script></body>
 </html>
