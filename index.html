@@ -65,7 +65,7 @@ button{cursor:pointer}
         <p class="lead">Diga o preço do produto e a taxa da plataforma. Cada etapa do funil ganha uma régua: até onde é bom, onde é o limite e onde vira prejuízo.</p>
         <div class="picks">
           <button class="pick" type="button" data-go="new"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#10231a"/><path d="M22 13v18M13 22h18" stroke="#2fbf71" stroke-width="3" stroke-linecap="round"/></svg><div><b>Novo produto</b><span>Monte a régua do zero</span></div><span class="go">›</span></button>
-          <button class="pick" type="button" data-go="saved"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#2b250c"/><path d="M14 14h16v17l-8-5-8 5z" fill="none" stroke="#e2bd2a" stroke-width="3" stroke-linejoin="round"/></svg><div><b>Oferta salva</b><span>Pisos, Humedades ou as suas</span></div><span class="go">›</span></button>
+          <button class="pick" type="button" data-go="saved"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#2b250c"/><path d="M14 14h16v17l-8-5-8 5z" fill="none" stroke="#e2bd2a" stroke-width="3" stroke-linejoin="round"/></svg><div><b>Oferta salva</b><span>Humedades, Fallas, Pisos ou as suas</span></div><span class="go">›</span></button>
           <button class="pick" type="button" data-go="diag"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#2a0d10"/><circle cx="20" cy="20" r="7" fill="none" stroke="#e8251a" stroke-width="3"/><path d="M25 25l6 6" stroke="#e8251a" stroke-width="3" stroke-linecap="round"/></svg><div><b>Diagnosticar campanha</b><span>Cole os números e ache o gargalo</span></div><span class="go">›</span></button>
         </div>
         <div class="picks" id="savedList" hidden style="margin-top:10px"></div>
@@ -280,11 +280,12 @@ const MKT={
 const BLANK={price:'',cur:'BRL',fx:5.4,brl:5.4,plat:'custom',feePct:'',feeFix:'',bumpP:'',bumpR:'',upP:'',upR:'',goal:45,niche:'video',rCon:80,rPage:17,rCk:23,mkt:'brFeed',dSpend:'',dCur:'usd',dImp:'',dClk:'',dLpv:'',dIc:'',dBuy:''};
 const SEED={
   'Exemplo do vídeo (R$ 35)':Object.assign({},BLANK,{price:35,feePct:5,feeFix:1,dCur:'prod'}),
-  'Pisos (R$ 12,90)':Object.assign({},BLANK,{price:12.9,plat:'gg',niche:'lowtk',rCon:75,rPage:15,rCk:15}),
-  'Humedades (US$ 4,90)':Object.assign({},BLANK,{price:4.9,cur:'USD',fx:1,plat:'hotmart',feePct:9.9,niche:'hisp',rCon:75,rPage:15,rCk:12,mkt:'mx'})
+  'Pisos (R$ 12,90)':Object.assign({},BLANK,{price:12.9,plat:'gg',niche:'lowtk',rCon:75,rPage:15,rCk:15,dSpend:0.27,dCur:'usd',dImp:42,dClk:2,dLpv:2,dIc:1,dBuy:0}),
+  'Humedades (US$ 4,90)':Object.assign({},BLANK,{price:4.9,cur:'USD',fx:1,plat:'hotmart',feePct:9.9,niche:'hisp',rCon:75,rPage:15,rCk:12,mkt:'mx',dSpend:39.17,dCur:'usd',dImp:2831,dClk:64,dLpv:52,dIc:8,dBuy:1}),
+  'Fallas (US$ 8,90)':Object.assign({},BLANK,{price:8.9,cur:'USD',fx:1,plat:'hotmart',feePct:9.9,niche:'hisp',rCon:75,rPage:15,rCk:12,mkt:'latam',dSpend:47.73,dCur:'usd',dImp:9963,dClk:163,dLpv:113,dIc:3,dBuy:0})
 };
 const FIELDS=Object.keys(BLANK);
-let saved={};try{saved=JSON.parse(localStorage.getItem('reguaFunilOfertas')||'{}')||{};if(!localStorage.getItem('reguaFunilSeeded')){saved=Object.assign({},SEED,saved);localStorage.setItem('reguaFunilOfertas',JSON.stringify(saved));localStorage.setItem('reguaFunilSeeded','1')}}catch(e){saved=Object.assign({},SEED)}
+let saved={};try{saved=JSON.parse(localStorage.getItem('reguaFunilOfertas')||'{}')||{};if(!localStorage.getItem('reguaFunilSeeded')){saved=Object.assign({},SEED,saved);localStorage.setItem('reguaFunilOfertas',JSON.stringify(saved));localStorage.setItem('reguaFunilSeeded','2')}else if(localStorage.getItem('reguaFunilSeeded')!=='2'){for(const k in SEED){if(!saved[k]&&k.startsWith('Fallas'))saved[k]=SEED[k];else if(saved[k]&&!saved[k].dSpend)['dSpend','dCur','dImp','dClk','dLpv','dIc','dBuy'].forEach(f=>saved[k][f]=SEED[k][f])}localStorage.setItem('reguaFunilOfertas',JSON.stringify(saved));localStorage.setItem('reguaFunilSeeded','2')}}catch(e){saved=Object.assign({},SEED)}
 let current='',pane=0,stage=null;
 const all=()=>saved;
 const n=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
@@ -313,7 +314,7 @@ function blank(p){fill(BLANK);current='';stage=null;$('offerName').textContent='
 
 /* offers */
 function renderChips(){const o=all();$('chips').innerHTML=Object.keys(o).map(k=>`<button type="button" class="chip${k===current?' on':''}" data-k="${esc(k)}">${esc(k)}</button>`).join('')}
-function fill(o){FIELDS.forEach(f=>{if($(f))$(f).value=o[f]===undefined||o[f]===null?'':o[f]});syncSeg()}
+function fill(o){FIELDS.forEach(f=>{if($(f))$(f).value=o[f]===undefined||o[f]===null?BLANK[f]:o[f]});if(!MKT[$('mkt').value])$('mkt').value='brFeed';syncSeg()}
 function load(k,p){const o=all()[k];if(!o)return;current=k;stage=null;fill(o);$('offerName').textContent=k;$('saveName').value=k;try{localStorage.setItem('reguaFunilUltima',k)}catch(e){}renderChips();setPane(p||0);calc()}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)load(b.dataset.k,pane)});
 
@@ -347,7 +348,7 @@ function model(){
   let T=P*n('goal')/100;
   if(T>B&&B>0){notes.push('A meta passava do empate: usei 70% do empate.');T=B*0.7}
   if(P>0&&fee/P>0.2)notes.push(`A taxa come ${pct(fee/P)} do preço.`);
-  const mk=MKT[$('mkt').value];
+  const mk=MKT[$('mkt').value]||MKT.brFeed;
   const conv=v=>mk.c===cur?v:(mk.c==='USD'?v*fx:(brl>0?v/brl*fx:NaN));
   return {P,cur,fx,fee,net,B,T,rCon:n('rCon')/100,rPage:n('rPage')/100,rCk:n('rCk')/100,mk,conv,notes,est:bump+up};
 }
