@@ -236,6 +236,7 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
               <label>Impressões<input id="dImp" type="number" step="1" min="0"></label>
               <label>Cliques no link<input id="dClk" type="number" step="1" min="0"></label>
               <label>Visualizações da página<input id="dLpv" type="number" step="1" min="0"></label>
+              <label>Cliques no botão de compra<input id="dBtn" type="number" step="1" min="0" placeholder="evento CliqueComprar"></label>
               <label>Checkouts (IC)<input id="dIc" type="number" step="1" min="0"></label>
               <label class="full">Vendas reais<input id="dBuy" type="number" step="1" min="0"></label>
             </div>
@@ -334,7 +335,7 @@ const SEED={
   'Humedades (US$ 4,90)':Object.assign({},BLANK,{price:4.9,cur:'USD',fx:1,plat:'hotmart',feePct:9.9,niche:'hisp',rCon:75,rPage:15,rCk:12,mkt:'mx',regs:[{camp:'HUMEDADES_LOTE2_CBO_VOLUME',set:'',ad:'',ini:'2026-11-19',fim:'2026-11-19',sp:9.88,cur:'usd',imp:681,clk:14,lpv:12,ic:1,buy:0},{camp:'HUMEDADES_LOTE2_CBO_VOLUME',set:'',ad:'',ini:'2026-11-20',fim:'2026-11-20',sp:9.88,cur:'usd',imp:574,clk:15,lpv:13,ic:3,buy:0},{camp:'HUMEDADES_LOTE2_CBO_VOLUME',set:'',ad:'',ini:'2026-11-21',fim:'2026-11-21',sp:8.42,cur:'usd',imp:749,clk:16,lpv:13,ic:2,buy:1},{camp:'HUMEDADES_LOTE2_CBO_VOLUME',set:'',ad:'',ini:'2026-11-22',fim:'2026-11-22',sp:9.69,cur:'usd',imp:742,clk:17,lpv:13,ic:2,buy:0},{camp:'HUMEDADES_LOTE2_CBO_VOLUME',set:'',ad:'',ini:'2026-11-23',fim:'2026-11-23',sp:1.3,cur:'usd',imp:85,clk:2,lpv:1,ic:0,buy:0}]}),
   'Fallas (US$ 8,90)':Object.assign({},BLANK,{price:8.9,cur:'USD',fx:1,plat:'hotmart',feePct:9.9,niche:'hisp',rCon:75,rPage:15,rCk:12,mkt:'latam',regs:[{camp:'FALLAS_TESTE_ABO_1-10-1',set:'',ad:'',ini:'2026-11-15',fim:'2026-11-15',sp:35.44,cur:'usd',imp:4937,clk:84,lpv:65,ic:3,buy:0},{camp:'FALLAS_TESTE_ABO_1-10-1',set:'',ad:'',ini:'2026-11-16',fim:'2026-11-16',sp:12.06,cur:'usd',imp:4850,clk:77,lpv:46,ic:0,buy:0},{camp:'FALLAS_TESTE_ABO_1-10-1',set:'',ad:'',ini:'2026-11-17',fim:'2026-11-17',sp:0.23,cur:'usd',imp:176,clk:2,lpv:2,ic:0,buy:0}]})
 };
-const FIELDS=Object.keys(BLANK);const DF=['dSpend','dImp','dClk','dLpv','dIc','dBuy'];
+const FIELDS=Object.keys(BLANK);const DF=['dSpend','dImp','dClk','dLpv','dBtn','dIc','dBuy'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('reguaFunilOfertas')||'{}')||{};
   const ver=localStorage.getItem('reguaFunilSeeded');
   if(!ver){saved=Object.assign({},SEED,saved)}
@@ -422,6 +423,7 @@ function meters(m){
     {st:1,k:'con',name:'Clique no link → visualização da página',kind:'high',t:[0.80,0.70,0.60,0.50],u:'p',why:'De quem clicou no link, quantos esperaram a página carregar e viram. Média de mercado: 65% a 75%. Baixa = página lenta, redirecionamento ou clique acidental.'},
     {st:1,k:'cpv',name:'Custo por visualização da página de destino',kind:'low',t:costT(m.T*vV,m.B*vV),u:'c',why:`Limite = custo por venda × ${pct(vV)} (visita → venda). É a regra dos 4% ajustada ao seu funil.`},
     {st:1,k:'pk',name:'Visualização da página → checkout',kind:'high',t:[m.rPage*1.3,m.rPage,m.rPage*0.8,m.rPage*0.6],u:'p',why:'Baixa = a página não convence. Olhe no Clarity, teste bônus e prova, faça A/B.'},
+    {st:2,k:'bk',name:'Clique no botão de compra → checkout iniciado',kind:'high',t:[0.90,0.80,0.70,0.60],u:'p',why:'De quem clicou em comprar, quantos viram o checkout carregar. Baixa = checkout lento ou troca de site. Precisa do evento CliqueComprar no pixel.'},
     {st:2,k:'cic',name:'Custo por checkout',kind:'low',t:costT(m.T*m.rCk,m.B*m.rCk),u:'c',why:`Limite = custo por venda × ${pct(m.rCk)} (checkout → venda). É a regra dos 23% ajustada.`},
     {st:2,k:'ck',name:'Checkout → venda',kind:'high',t:[m.rCk*1.3,m.rCk,m.rCk*0.8,m.rCk*0.6],u:'p',why:'Baixa = preço, forma de pagamento, moeda, boleto ou OXXO que não é pago.'},
     {st:3,k:'cpa',name:'Custo por venda',kind:'low',t:costT(m.T,m.B),u:'c',why:`Meta ${fmt(m.T,m.cur)}. Empate ${fmt(m.B,m.cur)} = preço − taxa${m.est>0?' + esteira':''}. Acima disso é prejuízo.`}
@@ -437,10 +439,10 @@ function inFlt(r){
 }
 function actual(m){
   const L=regs.filter(inFlt);if(!L.length)return null;
-  let sp=0,imp=0,clk=0,lpv=0,ic=0,buy=0;
-  L.forEach(r=>{sp+=(+r.sp||0)*(r.cur==='usd'?m.fx:1);imp+=+r.imp||0;clk+=+r.clk||0;lpv+=+r.lpv||0;ic+=+r.ic||0;buy+=+r.buy||0});
+  let sp=0,imp=0,clk=0,lpv=0,btn=0,ic=0,buy=0;
+  L.forEach(r=>{sp+=(+r.sp||0)*(r.cur==='usd'?m.fx:1);imp+=+r.imp||0;clk+=+r.clk||0;lpv+=+r.lpv||0;btn+=+r.btn||0;ic+=+r.ic||0;buy+=+r.buy||0});
   const d=(a,b)=>b>0?a/b:NaN;
-  return {n:L.length,sp,imp,clk,lpv,ic,buy,cpm:d(sp,imp)*1000,ctr:d(clk,imp),cpc:d(sp,clk),con:d(lpv,clk),cpv:d(sp,lpv),pk:d(ic,lpv),cic:d(sp,ic),ck:d(buy,ic),cpa:d(sp,buy),rev:buy*m.net};
+  return {n:L.length,sp,imp,clk,lpv,btn,ic,buy,bk:btn>0?ic/btn:NaN,cpm:d(sp,imp)*1000,ctr:d(clk,imp),cpc:d(sp,clk),con:d(lpv,clk),cpv:d(sp,lpv),pk:d(ic,lpv),cic:d(sp,ic),ck:d(buy,ic),cpa:d(sp,buy),rev:buy*m.net};
 }
 const show=(v,u,cur)=>u==='p'?pct(v):fmt(v,cur);
 
@@ -468,9 +470,9 @@ function calc(){
   if(!(m.P>0)){title='Comece pelo preço';txt='Coloque o preço do produto no passo 1 e as réguas aparecem.'}
   else if(!a){title=regs.length?'Nada neste filtro':'Limites prontos';txt=regs.length?'Nenhum registro bate com a campanha, o conjunto, o anúncio ou o período escolhidos. Mude o filtro lá em cima.':'As réguas já mostram até onde pagar em cada etapa. Vá ao passo 4 e lance os números da campanha para acender o funil.'}
   else{
-    const order=['cpm','ctr','con','pk','ck'];
-    const ACT={cpm:'Leilão caro: teste público mais aberto, outro posicionamento ou espere passar a época cara.',ctr:'Criativo: gancho novo nos 3 primeiros segundos, outro ângulo de dor.',con:'Página: velocidade, redirecionamento, posicionamentos com clique acidental.',pk:'Página: bônus, prova, clareza da oferta. Clarity e teste A/B.',ck:'Checkout: preço, pagamento, moeda local, boleto ou OXXO não pago.'};
-    const LBL={cpm:'CPM',ctr:'CTR',con:'Clique → visualização da página',pk:'Visualização da página → checkout',ck:'Checkout → venda'};
+    const order=['cpm','ctr','con','pk','bk','ck'];
+    const ACT={bk:'Checkout: carregamento lento ou troca de site. Teste a velocidade do link do checkout no celular.',cpm:'Leilão caro: teste público mais aberto, outro posicionamento ou espere passar a época cara.',ctr:'Criativo: gancho novo nos 3 primeiros segundos, outro ângulo de dor.',con:'Página: velocidade, redirecionamento, posicionamentos com clique acidental.',pk:'Página: bônus, prova, clareza da oferta. Clarity e teste A/B.',ck:'Checkout: preço, pagamento, moeda local, boleto ou OXXO não pago.'};
+    const LBL={bk:'Clique no botão → checkout',cpm:'CPM',ctr:'CTR',con:'Clique → visualização da página',pk:'Visualização da página → checkout',ck:'Checkout → venda'};
     const red=order.find(k=>by[k].b>=3),warn=order.find(k=>by[k].b===2),cb=by.cpa.b;
     if(red){dcol=HEX[by[red].b];title=`Gargalo: ${LBL[red]}`;txt=ACT[red];focus=by[red].x.st}
     else if(cb>=3){dcol=HEX[cb];title='O funil converte, mas a venda não fecha a conta';txt='O tráfego está caro para este preço. Teste subir o preço ou montar order bump e upsell'+(warn?`. Depois, melhore ${LBL[warn]}.`:'.');focus=3}
@@ -487,7 +489,7 @@ function calc(){
 }
 function rawLine(k,a,cur){
   if(!a)return '';const N=v=>(+v||0).toLocaleString('pt-BR'),G=fmt(a.sp,cur);
-  const T={cpm:`<b>${N(a.imp)}</b> impressões · gasto <b>${G}</b>`,ctr:`<b>${N(a.clk)}</b> cliques de <b>${N(a.imp)}</b> impressões`,cpc:`<b>${N(a.clk)}</b> cliques · gasto <b>${G}</b>`,con:`<b>${N(a.lpv)}</b> de <b>${N(a.clk)}</b> cliques viram a página`,cpv:`<b>${N(a.lpv)}</b> visualizações · gasto <b>${G}</b>`,pk:`<b>${N(a.ic)}</b> checkouts de <b>${N(a.lpv)}</b> visualizações`,cic:`<b>${N(a.ic)}</b> checkouts · gasto <b>${G}</b>`,ck:`<b>${N(a.buy)}</b> vendas de <b>${N(a.ic)}</b> checkouts`,cpa:`<b>${N(a.buy)}</b> vendas · gasto <b>${G}</b>`};
+  const T={cpm:`<b>${N(a.imp)}</b> impressões · gasto <b>${G}</b>`,ctr:`<b>${N(a.clk)}</b> cliques de <b>${N(a.imp)}</b> impressões`,cpc:`<b>${N(a.clk)}</b> cliques · gasto <b>${G}</b>`,con:`<b>${N(a.lpv)}</b> de <b>${N(a.clk)}</b> cliques viram a página`,cpv:`<b>${N(a.lpv)}</b> visualizações · gasto <b>${G}</b>`,pk:`<b>${N(a.ic)}</b> checkouts de <b>${N(a.lpv)}</b> visualizações`,cic:`<b>${N(a.ic)}</b> checkouts · gasto <b>${G}</b>`,bk:a.btn>0?`<b>${N(a.ic)}</b> checkouts de <b>${N(a.btn)}</b> cliques no botão`:'',ck:`<b>${N(a.buy)}</b> vendas de <b>${N(a.ic)}</b> checkouts`,cpa:`<b>${N(a.buy)}</b> vendas · gasto <b>${G}</b>`};
   return T[k]?`<p class="raw">${T[k]}</p>`:'';
 }
 function drawMeters(){
@@ -506,7 +508,7 @@ function drawMeters(){
     return `<article class="m"><div class="mh"><h3>${esc(x.name)}</h3><span>${b>=0?`<span class="tag" style="background:${TAGBG[b]}">${NAMES[b]}</span>`:''}<span class="v num">${isFinite(val)?show(val,x.u,m.cur):''}</span></span></div>${rawLine(x.k,a,m.cur)}
     <div class="rbw"><div class="rb" role="img" aria-label="Faixas de ${esc(x.name)}">${segs}</div>${pin}</div>
     <div class="ticks">${NAMES.map((nm,i)=>{const f=v=>show(v,x.u,m.cur);const txt=i===0?(low?'até '+f(t[0]):'acima de '+f(t[0])):i===4?(low?'acima de '+f(t[3]):'abaixo de '+f(t[3])):(low?f(t[i-1])+' a '+f(t[i]):f(t[i])+' a '+f(t[i-1]));return `<div><i style="background:${COL[i]}"></i>${nm}<b class="num" style="white-space:normal">${txt}</b></div>`}).join('')}</div>
-    ${a&&!isFinite(val)?'<p class="why" style="color:#ffd7a8">Falta um número no passo 4 para calcular esta métrica.</p>':''}<p class="why">${esc(x.why)}</p></article>`;
+    ${a&&!isFinite(val)?`<p class="why" style="color:#ffd7a8">${x.k==='bk'?'Lance os cliques no botão de compra (evento CliqueComprar do pixel) para ver esta métrica.':'Falta um número no passo 4 para calcular esta métrica.'}</p>`:''}<p class="why">${esc(x.why)}</p></article>`;
   }).join('');
   const g=$('goData');if(g)g.addEventListener('click',()=>{setPane(3);document.querySelector('.steps').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('dSpend').focus(),400)});
 }
@@ -560,7 +562,7 @@ function renderFilters(){
   if(calOpen)drawCal();
 }
 function renderRegs(){
-  $('regList').innerHTML=regs.length?regs.map((r,i)=>{const on=inFlt(r);return `<div class="reg${on?'':' off'}"><b>${esc([r.camp,r.set,r.ad].filter(Boolean).join(' › '))}</b><div class="acts"><button type="button" data-e="${i}">Editar</button><button type="button" data-x="${i}">Apagar</button></div><span>${r.ini?esc(fd(r.ini)+(r.fim&&r.fim!==r.ini?' a '+fd(r.fim):'')):'sem data'} · gasto ${esc(r.cur==='usd'?'US$ ':'')}${esc(String(r.sp))} · ${esc(String(r.lpv))} visualizações · ${esc(String(r.ic))} checkouts · ${esc(String(r.buy))} vendas</span></div>`}).join(''):'<p class="hint" style="margin:0">Nada lançado ainda.</p>';
+  $('regList').innerHTML=regs.length?regs.map((r,i)=>{const on=inFlt(r);return `<div class="reg${on?'':' off'}"><b>${esc([r.camp,r.set,r.ad].filter(Boolean).join(' › '))}</b><div class="acts"><button type="button" data-e="${i}">Editar</button><button type="button" data-x="${i}">Apagar</button></div><span>${r.ini?esc(fd(r.ini)+(r.fim&&r.fim!==r.ini?' a '+fd(r.fim):'')):'sem data'} · gasto ${esc(r.cur==='usd'?'US$ ':'')}${esc(String(r.sp))} · ${esc(String(r.lpv))} visualizações · ${r.btn!==''&&r.btn!==undefined?esc(String(r.btn))+' cliques no botão · ':''}${esc(String(r.ic))} checkouts · ${esc(String(r.buy))} vendas</span></div>`}).join(''):'<p class="hint" style="margin:0">Nada lançado ainda.</p>';
 }
 function refresh(){stage=null;renderFilters();renderRegs();calc()}
 ['fCamp','fSet','fAd'].forEach((id,i)=>$(id).addEventListener('change',()=>{const k=['camp','set','ad'][i];flt[k]=$(id).value;if(i===0){flt.set='';flt.ad=''}if(i===1)flt.ad='';refresh()}));
@@ -568,14 +570,14 @@ $('regAdd').addEventListener('click',()=>{
   const camp=$('rCamp').value.trim();if(!camp){$('regMsg').textContent='Coloque o nome da campanha.';return}
   if(!has('dSpend')){$('regMsg').textContent='Coloque o gasto.';return}
   let ini=$('rIni').value,fim=$('rFim').value;if(ini&&fim&&fim<ini)[ini,fim]=[fim,ini];if(!ini&&fim){ini=fim}
-  const r={camp,set:$('rSet').value.trim(),ad:$('rAd').value.trim(),ini,fim:fim||ini,sp:n('dSpend'),cur:$('dCur').value,imp:n('dImp'),clk:n('dClk'),lpv:n('dLpv'),ic:n('dIc'),buy:n('dBuy')};
+  const r={camp,set:$('rSet').value.trim(),ad:$('rAd').value.trim(),ini,fim:fim||ini,sp:n('dSpend'),cur:$('dCur').value,imp:n('dImp'),clk:n('dClk'),lpv:n('dLpv'),btn:has('dBtn')?n('dBtn'):'',ic:n('dIc'),buy:n('dBuy')};
   if(editIdx>=0)regs[editIdx]=r;else regs.push(r);
   persist();resetForm();refresh();$('regMsg').textContent=current&&saved[current]?'Lançamento salvo.':'Lançamento adicionado. Salve a oferta para guardar.';
 });
 $('regCancel').addEventListener('click',resetForm);
 $('regList').addEventListener('click',e=>{
   const ed=e.target.closest('[data-e]'),x=e.target.closest('[data-x]');
-  if(ed){const r=regs[+ed.dataset.e];editIdx=+ed.dataset.e;$('rCamp').value=r.camp;$('rSet').value=r.set;$('rAd').value=r.ad;$('rIni').value=r.ini||'';$('rFim').value=r.fim||'';$('dSpend').value=r.sp;$('dCur').value=r.cur;$('dImp').value=r.imp;$('dClk').value=r.clk;$('dLpv').value=r.lpv;$('dIc').value=r.ic;$('dBuy').value=r.buy;$('regTitle').textContent='Editando lançamento';$('regAdd').textContent='Salvar alteração';$('regCancel').hidden=false;$('rCamp').focus()}
+  if(ed){const r=regs[+ed.dataset.e];editIdx=+ed.dataset.e;$('rCamp').value=r.camp;$('rSet').value=r.set;$('rAd').value=r.ad;$('rIni').value=r.ini||'';$('rFim').value=r.fim||'';$('dSpend').value=r.sp;$('dCur').value=r.cur;$('dImp').value=r.imp;$('dClk').value=r.clk;$('dLpv').value=r.lpv;$('dBtn').value=r.btn===undefined?'':r.btn;$('dIc').value=r.ic;$('dBuy').value=r.buy;$('regTitle').textContent='Editando lançamento';$('regAdd').textContent='Salvar alteração';$('regCancel').hidden=false;$('rCamp').focus()}
   if(x){if(x.dataset.c!=='1'){x.dataset.c='1';x.textContent='Confirmar';return}regs.splice(+x.dataset.x,1);persist();resetForm();refresh()}
 });
 /* calendário */
