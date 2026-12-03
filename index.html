@@ -86,10 +86,11 @@ button{cursor:pointer}
 
 <style>
 #app{padding-bottom:40px}
-.bar0{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"l c a" "f f f";gap:8px 10px;align-items:center;padding:12px max(2vw,12px);background:linear-gradient(var(--bg) 70%,transparent)}
-.lpill{grid-area:l}.seg2{grid-area:c}.apill{grid-area:a;justify-self:end}.rpill{grid-area:f;justify-self:end}
+.bar0{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"l c ." "f f f";gap:8px 10px;align-items:center;padding:12px max(2vw,12px);background:linear-gradient(var(--bg) 70%,transparent)}
+.lpill{grid-area:l}.seg2{grid-area:c}.tools{grid-area:f;display:flex;flex-wrap:wrap-reverse;gap:8px;justify-content:flex-end;align-items:stretch}.tools .apill{order:2}
 .rpill:has(.filt[hidden]){display:none}
-@media(max-width:900px){.bar0{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l a" "c c" "f f"}.seg2{justify-self:start}.rpill{justify-self:stretch}}
+@media(max-width:900px){.bar0{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l c" "f f"}.tools{justify-content:flex-start}}
+@media(max-width:640px){.bar0{grid-template-areas:"l" "c" "f";grid-template-columns:minmax(0,1fr)}.seg2{justify-self:start}}
 @media(max-width:640px){.bar0{position:static}.brand{font-size:0;gap:0}.bar0 h2{max-width:150px}}
 .pill{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:color-mix(in srgb,var(--pan) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 10px 30px #0008;backdrop-filter:blur(12px)}
 .lpill{justify-self:start;padding:6px 14px 6px 6px;flex-wrap:nowrap;max-width:100%}
@@ -141,6 +142,7 @@ button{cursor:pointer}
   <div class="bar0">
     <div class="pill lpill"><button class="back" id="backBtn" type="button" aria-label="Voltar ao início">‹</button><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1b2024"/><rect x="12" y="14" width="40" height="8" rx="3" fill="#2fbf71"/><rect x="12" y="28" width="40" height="8" rx="3" fill="#e2bd2a"/><rect x="12" y="42" width="40" height="8" rx="3" fill="#e8251a"/><rect x="34" y="9" width="4" height="46" rx="2" fill="#fff"/></svg>Régua</span><h2 id="offerName">Régua do Funil</h2></div>
     <div class="pill seg2" role="tablist" aria-label="Visão"><button class="tabv on" type="button" data-v="regua" role="tab">Régua</button><button class="tabv" type="button" data-v="diag" role="tab">Diagnósticos <span class="cnt" id="diagCnt"></span></button></div>
+    <div class="tools">
     <div class="pill apill"><button class="fbtn" id="addBtn" type="button" style="background:var(--ink);color:var(--bg);font-weight:600">+ Lançar métricas</button></div>
     <div class="pill rpill" id="fpill">
       <div class="filt" id="filt">
@@ -150,6 +152,7 @@ button{cursor:pointer}
         <button class="fbtn" id="calBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span id="calLbl">Todo o período</span></button>
         <div class="cal" id="cal" hidden></div>
       </div>
+    </div>
     </div>
   </div>
   <div class="grid">
@@ -590,10 +593,10 @@ function rawLine(k,a,cur){
 }
 function drawFunnel(a){
   const box=$('fviz');if(!a||!(a.clk>0)){box.hidden=true;return}box.hidden=false;
-  const st=[['Cliques',a.clk],['Vis. página',a.lpv]];if(a.btn>0)st.push(['Clique comprar',a.btn]);st.push(['ICs',a.ic]);if(a.vi>=0)st.push(['Vendas inic.',a.vi]);st.push(['Vendas aprov.',a.buy]);
+  const st=[['Cliques',a.clk],['Vis. página',a.lpv]];if(a.btn>0)st.push(['Clique comprar',a.btn]);st.push(['ICs',a.ic]);st.push(['Vendas inic.',isFinite(a.vi)?a.vi:null],['Vendas aprov.',a.buy]);
   const fig=$('fvizFig');
   const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;const n=st.length,cw=W/n,top=34,bot=30,mid=top+(H-top-bot)/2,maxH=(H-top-bot)*0.64;
-    const hs=st.map(([,v])=>Math.max(maxH*0.035,maxH*(st[0][1]>0?v/st[0][1]:0)));
+    const vv=st.map(([,v],i)=>v===null?(st[i+1]?st[i+1][1]:0):v);const hs=vv.map(v=>Math.max(maxH*0.035,maxH*(st[0][1]>0?v/st[0][1]:0)));
     let up=`M0,${mid-hs[0]/2}`,dn='';
     for(let i=0;i<n;i++){const x0=i*cw,x1=(i+1)*cw,h0=i?hs[i-1]:hs[0],h=hs[i],k=Math.min(cw*0.45,90);
       up+=` C${x0+k*0.5},${mid-h0/2} ${x0+k*0.5},${mid-h/2} ${x0+k},${mid-h/2} L${x1},${mid-h/2}`;}
@@ -601,11 +604,11 @@ function drawFunnel(a){
     dn=pts.join(' ');
     const small=W<520;
     let t=`<defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#2fbf71"/><stop offset=".55" stop-color="#2f9f8f"/><stop offset="1" stop-color="#e2bd2a"/></linearGradient></defs><path d="${up} ${dn} Z" fill="url(#fg)" opacity=".92"/>`;
-    st.forEach(([nm,v],i)=>{const cx=(i+.5)*cw,p=st[0][1]>0?v/st[0][1]:0;
+    st.forEach(([nm,v],i)=>{const cx=(i+.5)*cw,p=st[0][1]>0&&v!==null?v/st[0][1]:NaN;
       if(i)t+=`<line x1="${i*cw}" x2="${i*cw}" y1="${top-8}" y2="${H-6}" stroke="var(--line)"/>`;
-      t+=`<text x="${cx}" y="18" text-anchor="middle" fill="var(--mut)" font-size="${small?11:13}" font-weight="600">${esc(small?nm.split(' ')[0]:nm)}</text>`;
-      t+=`<text x="${cx}" y="${mid+5}" text-anchor="middle" fill="#fff" font-size="${small?13:16}" font-weight="700" style="paint-order:stroke;stroke:#0c0f11;stroke-width:3px">${(p*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</text>`;
-      t+=`<text x="${cx}" y="${H-8}" text-anchor="middle" fill="var(--ink)" font-size="${small?12:14}">${(+v||0).toLocaleString('pt-BR')}</text>`;});
+      t+=`<text x="${cx}" y="18" text-anchor="middle" fill="var(--mut)" font-size="${small?11:13}" font-weight="600">${esc(small?({'Vis. página':'Vis.','Clique comprar':'Botão','Vendas inic.':'Inic.','Vendas aprov.':'Aprov.'}[nm]||nm):nm)}</text>`;
+      t+=`<text x="${cx}" y="${mid+5}" text-anchor="middle" fill="#fff" font-size="${small?13:16}" font-weight="700" style="paint-order:stroke;stroke:#0c0f11;stroke-width:3px">${isFinite(p)?(p*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'–'}</text>`;
+      t+=`<text x="${cx}" y="${H-8}" text-anchor="middle" fill="var(--ink)" font-size="${small?12:14}">${v===null?'sem dado':(+v||0).toLocaleString('pt-BR')}</text>`;});
     fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Funil de conversão">${t}</svg>`;};
   draw();if(!window.__fro){window.__fro=new ResizeObserver(()=>window.__fdraw&&window.__fdraw());window.__fro.observe(fig)}window.__fdraw=draw;
 }
@@ -710,7 +713,7 @@ function drawCal(){
   h+=`</div><div class="calf"><span><i class="k"></i>dias com campanha</span><button class="btn" type="button" id="calAll" style="min-height:36px;padding:6px 10px;white-space:nowrap;font-size:13px">Todo o período</button></div><p class="hint" style="margin:8px 0 0">Clique no 1º e no último dia. Registros que tocam o período entram inteiros.</p>`;
   $('cal').innerHTML=h;
 }
-$('addBtn').addEventListener('click',()=>{setPane(3);document.querySelector('.steps').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('rCamp').focus(),350)});
+$('addBtn').addEventListener('click',()=>{if(typeof setView==='function'&&view!=='regua')setView('regua');setPane(3);document.querySelector('.steps').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('rCamp').focus(),350)});
 $('calBtn').addEventListener('click',()=>{calOpen=!calOpen;$('cal').hidden=!calOpen;if(calOpen)drawCal()});
 $('cal').addEventListener('click',e=>{
   const m=e.target.closest('[data-m]'),d=e.target.closest('[data-d]');
