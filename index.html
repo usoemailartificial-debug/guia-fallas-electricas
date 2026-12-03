@@ -361,7 +361,7 @@ function meters(m){
     {st:0,k:'ctr',name:'CTR no link',kind:'high',t:[0.025,0.015,0.01,0.007],u:'p',why:'De quem vê o anúncio, quantos clicam. Baixo = o criativo não prende.'},
     {st:0,k:'cpc',name:'CPC no link',kind:'low',t:m.mk.cpc.map(m.conv),u:'c',why:'Custo por clique: junta CPM e CTR. Faixa de mercado.'},
     {st:1,k:'con',name:'Clique → visita',kind:'high',t:[0.85,m.rCon,c4-0.1,c4-0.2],u:'p',why:'Quem clicou e viu a página. Baixa = página lenta, redirecionamento ou clique acidental.'},
-    {st:1,k:'cpv',name:'Custo por visita',kind:'low',t:costT(m.T*vV,m.B*vV),u:'c',why:`Limite = custo por venda × ${pct(vV)} (visita → venda). É a regra dos 4% ajustada ao seu funil.`},
+    {st:1,k:'cpv',name:'Custo por visualização da página de destino',kind:'low',t:costT(m.T*vV,m.B*vV),u:'c',why:`Limite = custo por venda × ${pct(vV)} (visita → venda). É a regra dos 4% ajustada ao seu funil.`},
     {st:1,k:'pk',name:'Visita → checkout',kind:'high',t:[m.rPage*1.3,m.rPage,m.rPage*0.8,m.rPage*0.6],u:'p',why:'Baixa = a página não convence. Olhe no Clarity, teste bônus e prova, faça A/B.'},
     {st:2,k:'cic',name:'Custo por checkout',kind:'low',t:costT(m.T*m.rCk,m.B*m.rCk),u:'c',why:`Limite = custo por venda × ${pct(m.rCk)} (checkout → venda). É a regra dos 23% ajustada.`},
     {st:2,k:'ck',name:'Checkout → venda',kind:'high',t:[m.rCk*1.3,m.rCk,m.rCk*0.8,m.rCk*0.6],u:'p',why:'Baixa = preço, forma de pagamento, moeda, boleto ou OXXO que não é pago.'},
