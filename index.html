@@ -86,11 +86,11 @@ button{cursor:pointer}
 
 <style>
 #app{padding-bottom:40px}
-.bar0{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"l c ." "f f f";gap:8px 10px;align-items:center;padding:12px max(2vw,12px);background:linear-gradient(var(--bg) 70%,transparent)}
-.lpill{grid-area:l}.seg2{grid-area:c}.tools{grid-area:f;display:flex;flex-wrap:wrap-reverse;gap:8px;justify-content:flex-end;align-items:stretch}.tools .apill{order:2}
+.bar0{position:sticky;top:0;z-index:5;display:flex;flex-wrap:nowrap;gap:10px;align-items:center;padding:12px max(1.5vw,12px);background:transparent;pointer-events:none}.bar0>*{pointer-events:auto}
+.lpill{flex:0 1 auto;min-width:0}.seg2{flex:none}.tools{margin-left:auto;flex:0 1 auto;min-width:0;display:flex;flex-wrap:nowrap;gap:8px;justify-content:flex-end;align-items:stretch}.tools .apill{order:2;flex:none}.tools #fpill{flex-wrap:nowrap}.tools .filt{flex-wrap:nowrap}.bar0 .filt select{max-width:clamp(92px,8vw,150px)}.bar0 #calBtn{flex:none;max-width:none;white-space:nowrap}.bar0 .brand,.bar0 .brand svg{flex:none}.bar0 .filt select{min-width:0;text-overflow:ellipsis}@media(max-width:1500px){.bar0 .brand{font-size:0;gap:0}}.bar0 h2{max-width:clamp(90px,12vw,220px)!important}
 .rpill:has(.filt[hidden]){display:none}
-@media(max-width:900px){.bar0{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l c" "f f"}.tools{justify-content:flex-start}}
-@media(max-width:640px){.bar0{grid-template-areas:"l" "c" "f";grid-template-columns:minmax(0,1fr)}.seg2{justify-self:start}}
+@media(max-width:1180px){.bar0{flex-wrap:wrap}.tools{margin-left:0;flex-basis:100%;justify-content:flex-start}}
+@media(max-width:640px){.tools,.tools .filt,.tools #fpill{flex-wrap:wrap}}
 @media(max-width:640px){.bar0{position:static}.brand{font-size:0;gap:0}.bar0 h2{max-width:150px}}
 .pill{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:color-mix(in srgb,var(--pan) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 10px 30px #0008;backdrop-filter:blur(12px)}
 .lpill{justify-self:start;padding:6px 14px 6px 6px;flex-wrap:nowrap;max-width:100%}
