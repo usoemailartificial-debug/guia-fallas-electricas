@@ -141,7 +141,7 @@ button{cursor:pointer}
 <section id="app" hidden aria-label="Régua">
   <div class="bar0">
     <div class="pill lpill"><button class="back" id="backBtn" type="button" aria-label="Voltar ao início">‹</button><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1b2024"/><rect x="12" y="14" width="40" height="8" rx="3" fill="#2fbf71"/><rect x="12" y="28" width="40" height="8" rx="3" fill="#e2bd2a"/><rect x="12" y="42" width="40" height="8" rx="3" fill="#e8251a"/><rect x="34" y="9" width="4" height="46" rx="2" fill="#fff"/></svg>Régua</span><h2 id="offerName">Régua do Funil</h2></div>
-    <div class="pill seg2" role="tablist" aria-label="Visão"><button class="tabv on" type="button" data-v="regua" role="tab">Régua</button><button class="tabv" type="button" data-v="diag" role="tab">Diagnósticos <span class="cnt" id="diagCnt"></span></button></div>
+    <div class="pill seg2" role="tablist" aria-label="Visão"><button class="tabv on" type="button" data-v="regua" role="tab">Régua</button><button class="tabv" type="button" data-v="diag" role="tab">Diagnósticos <span class="cnt" id="diagCnt"></span></button><button class="tabv" type="button" data-v="pre" role="tab">Pré-lançamento <span class="cnt" id="preCnt"></span></button></div>
     <div class="tools">
     <div class="pill apill"><button class="fbtn" id="addBtn" type="button" style="background:var(--ink);color:var(--bg);font-weight:600">+ Lançar métricas</button></div>
     <div class="pill rpill" id="fpill">
@@ -390,6 +390,36 @@ label input:focus,label select:focus{border-color:var(--mut);outline:none}
     <div class="dchips" id="dchips"></div>
     <div class="dlist" id="dlist"></div>
   </section>
+<style>
+#pview{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px) 48px}
+.pbar{height:10px;border-radius:6px;background:var(--pan2);overflow:hidden;margin:4px 0 18px;border:1px solid var(--line)}
+.pbar i{display:block;height:100%;background:var(--g);border-radius:6px;transition:width .25s}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;align-items:start}
+.psec{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:14px 16px 10px}
+.psec.done{border-color:#155c37}
+.psec header{display:flex;gap:10px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.psec header h3{font-size:18px}
+.psec header .pc{margin-left:auto;font-size:13px;color:var(--mut);font-weight:600}
+.psec header button{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:34px;font-size:13px;color:var(--mut)}
+.pit{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:9px 4px;border-top:1px solid var(--line);cursor:pointer;align-items:start}
+.pit:first-of-type{border-top:0}
+.pit input{appearance:none;-webkit-appearance:none;width:22px;height:22px;min-height:0;align-self:start;padding:0;flex:none;border-radius:7px;border:2px solid var(--line);background:var(--pan2);margin:1px 0 0;display:grid;place-items:center;cursor:pointer}
+.pit input:checked{background:var(--g);border-color:var(--g)}
+.pit input:checked::after{content:"✓";color:#06200f;font-weight:800;font-size:14px}
+.pit input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pit b{font-weight:600;font-size:15px;display:block}
+.pit span{color:var(--mut);font-size:13.5px;display:block;margin-top:2px}
+.pit.ok b{color:var(--mut);text-decoration:line-through;text-decoration-color:#2fbf7180}
+.ptools{display:flex;gap:8px;flex-wrap:wrap}
+.ptools button{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:40px;font-size:14px;color:var(--mut)}
+.ptools button.on{background:#fff;color:#0c0f11;border-color:#fff;font-weight:600}
+</style>
+  <section id="pview" hidden aria-label="Pré-lançamento">
+    <div class="dhead"><div><h2>Pré-lançamento</h2><p id="psub">Tudo que costuma dar errado numa oferta low ticket. Confira e marque antes de ligar a campanha: assim o teste mede só a resposta do mercado, não os seus erros.</p></div><div class="dsum" id="psum"></div></div>
+    <div class="pbar"><i id="pbarI" style="width:0%"></i></div>
+    <div class="ptools" id="ptools" style="margin-bottom:14px"><button type="button" data-pf="all" class="on">Tudo</button><button type="button" data-pf="todo">Só o que falta</button><button type="button" id="pReset">Desmarcar tudo</button></div>
+    <div class="pgrid" id="pgrid"></div>
+  </section>
 </section>
 
 <script>
@@ -584,6 +614,7 @@ function calc(){
   window.__s={m,a,R,title};
   drawFunnel(a);
   try{if(view==='diag')renderDiag();else $('diagCnt').textContent=diagList().filter(d=>d.st==='prov').length||''}catch(e){}
+  try{if(view==='pre')renderPre();else preBadge()}catch(e){}
   drawMeters();
 }
 function rawLine(k,a,cur){
@@ -725,7 +756,119 @@ document.addEventListener('click',e=>{if(calOpen&&e.target.isConnected&&!e.targe
 
 /* ===== Diagnósticos ===== */
 let view='regua',dcat='Todos';
-function setView(v){view=v;document.querySelectorAll('.tabv').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelector('#app .grid').hidden=v!=='regua';$('dview').hidden=v!=='diag';if(v==='diag')renderDiag();window.scrollTo(0,0)}
+
+const PRE=[
+{t:'Oferta e produto',i:[
+['prod1','Dor específica e urgente','A pessoa precisa resolver agora, não "seria legal ter". Dor fraca = clique curioso e pouca venda.'],
+['prod2','Público tem dinheiro e meio de pagar','Quem tem a dor consegue pagar o preço, no Pix, hoje. Evita público sem condição de comprar.'],
+['prod3','Mercado validado','Alguém já vende algo parecido há 10+ dias, com vários anúncios ativos na Biblioteca.'],
+['prod4','Concorrência sob controle','0 a 2 concorrentes fortes, ou uma fatia/ângulo onde eles não estão.'],
+['prod5','Entregável pronto e revisado','Abre no celular, legível, sem erro técnico. Validado por quem entende do assunto.'],
+['prod6','Promessa = entrega','O anúncio e a página prometem só o que o produto cumpre. Números no nome são verdadeiros.'],
+['prod7','Preço de entrada na faixa do nicho','Low ticket: em geral R$ 17 a 37 na frente.'],
+['prod8','Diferencial claro','Uma frase que diz por que comprar de você e não do concorrente.'],
+['prod9','A conta fecha na Régua','Com o preço, a taxa e a esteira, o custo por visualização exigido é possível no mercado.']]},
+{t:'Ticket médio (esteira)',i:[
+['est1','2 planos','Básico como isca, Completo como alvo e em destaque.'],
+['est2','Order bumps','1 a 4 bumps baratos e ligados ao produto.'],
+['est3','Upsell de 1 clique','Oferta logo depois do pagamento, sem preencher nada de novo.'],
+['est4','Downsell / back redirect','Oferta mais barata para quem tenta sair da página ou recusa o upsell.'],
+['est5','Bump de entrega imediata','"Receber também no WhatsApp" ou acesso imediato.'],
+['est6','Ticket médio calculado','Preço + bumps + upsell lançados na Régua; é esse valor que define o empate.']]},
+{t:'Público e ângulo',i:[
+['pub1','Persona definida','Quem é, em que momento compra, o que acabou de acontecer com ela.'],
+['pub2','Palavras do público','Como ele descreve a dor (comentários, grupos, vídeos). Usar essas palavras no gancho.'],
+['pub3','3+ ângulos para testar','Ex.: dor, economia, tempo, medo de errar, ganho. O teste escolhe; você não adivinha.'],
+['pub4','País e idioma certos','Criativo, página e checkout na língua e na moeda do público.'],
+['pub5','Idade e gênero sugeridos','Como sugestão no Advantage+, sem travar a entrega.']]},
+{t:'Criativo',i:[
+['cri1','Gancho específico nos 3 primeiros segundos','Fala da situação ou do sintoma real. Nada de curiosidade vaga.'],
+['cri2','Sem gancho fictício','Nada de notícia, quiz, "pesquisa" ou drama inventado: atrai curioso e dá prejuízo.'],
+['cri3','Filtra o público','Diz para quem é e que é um PDF/guia/material digital.'],
+['cri4','Mostra o produto','Ficha, PDF passando, tela do material, antes do fim do vídeo.'],
+['cri5','Ancora o preço','Fala o preço ou "custa menos que X". Afasta quem não vai comprar.'],
+['cri6','Chamada clara','"Toque no botão" e o que a pessoa recebe ao clicar.'],
+['cri7','Formato certo','9:16, legenda grande legível sem som, 15 a 40 s, edição dinâmica.'],
+['cri8','Variedade suficiente','3 formatos (tela dividida, B-roll, tela cheia) × vários ganchos.'],
+['cri9','Direitos de imagem','Takes próprios, de banco ou autorizados por escrito. Sem marca de terceiros.'],
+['cri10','Sem promessa proibida','Políticas da Meta: saúde, dinheiro fácil, antes/depois, atributos pessoais ("você que tem...").'],
+['cri11','Texto e título coerentes','O texto do anúncio diz a mesma coisa que o vídeo e a página.']]},
+{t:'Página de vendas',i:[
+['pag1','Rápida no celular','Abre em menos de 3 s no 4G; imagens leves.'],
+['pag2','Primeira tela forte','A mesma promessa do anúncio + preço + botão, sem rolar.'],
+['pag3','Mostra o produto por dentro','Amostra real, prints ou GIF do material.'],
+['pag4','Para quem é / não é','Filtra e aumenta a confiança de quem é o público.'],
+['pag5','Prova honesta','Nada de depoimento, número ou foto inventados.'],
+['pag6','Garantia clara','Prazo e condição em uma frase.'],
+['pag7','FAQ com objeções reais','Serve pra mim? Como recebo? É PDF? Funciona no celular?'],
+['pag8','Curta e direta','Low ticket: poucas seções entre o topo e o preço.'],
+['pag9','Botões no checkout certo','Cada plano leva ao seu checkout. Testado clicando.'],
+['pag10','UTMs passam adiante','Os parâmetros da URL chegam ao checkout (rastreio da venda por anúncio).'],
+['pag11','Domínio confiável','HTTPS, endereço sem erro, sem aviso de site inseguro.'],
+['pag12','Rodapé com políticas','Termos, privacidade e contato. A Meta checa a página de destino.']]},
+{t:'Checkout e pagamento',i:[
+['chk1','Pix testado','Compra real de valor baixo: gerou, pagou, aprovou.'],
+['chk2','Poucos campos','Nome, e-mail e celular. Cada campo a mais derruba conversão.'],
+['chk3','Preço igual ao da página','Sem surpresa de valor, moeda ou taxa no checkout.'],
+['chk4','Bumps e upsell aparecendo','Conferidos no checkout de cada plano.'],
+['chk5','Taxas conferidas','Ex.: GG 3% + R$ 0,49 e PushinPay R$ 0,35 por Pix.'],
+['chk6','Visual de confiança','Nome do produto, imagem e selo de compra segura.']]},
+{t:'Entrega e pós-venda',i:[
+['ent1','Entrega automática testada','O comprador recebe o acesso na hora (e-mail e/ou WhatsApp).'],
+['ent2','Suporte ativo','E-mail de suporte que alguém lê. Resposta rápida evita reembolso e contestação de Pix.'],
+['ent3','Regra de reembolso definida','Como e em quanto tempo devolver.']]},
+{t:'Rastreamento',i:[
+['tra1','Pixel na página','PageView aparece em "Eventos de teste" do Gerenciador de Eventos.'],
+['tra2','CliqueComprar nos botões','Evento próprio disparando sem atrasar o link.'],
+['tra3','Checkout manda os eventos','InitiateCheckout e Purchase chegam no pixel certo (integração do checkout).'],
+['tra4','API de Conversões','Token configurado na integração do checkout.'],
+['tra5','UTMify conectada','Conta de anúncio + checkout conectados; venda teste aparece.'],
+['tra6','Compra conta 1 vez só','A venda teste aparece uma vez no pixel e na UTMify, sem duplicar.'],
+['tra7','Clarity instalado','Gravações e mapa de calor da página.'],
+['tra8','Eventos automáticos desligados','A IA da Meta não cria eventos sozinha a partir dos cliques.']]},
+{t:'Conta e campanha',i:[
+['cam1','Conta saudável','Sem restrição, pagamento ok, saldo e limite suficientes.'],
+['cam2','Página e Instagram ok','Ligados à conta e sem restrição.'],
+['cam3','Otimização certa','Objetivo Vendas, evento Compra no pixel desta oferta.'],
+['cam4','Estratégia de lance','Volume (sem teto) no teste, com verba que deixa testar.'],
+['cam5','Estrutura enxuta','CBO por formato, 1 conjunto, 3 a 5 anúncios.'],
+['cam6','Público e país','País certo, idade mínima, Advantage+ ligado.'],
+['cam7','Posicionamentos revisados','Ex.: Reels do Instagram costuma ter CPM barato e clique caro.'],
+['cam8','Início pela manhã','Programado para ~06:59; o 1º dia não começa de madrugada.'],
+['cam9','UTMs nos anúncios','Parâmetros de rastreio no link de todos os anúncios.'],
+['cam10','Anúncios revisados','Link certo, texto sem erro, botão de chamada certo.'],
+['cam11','Criar com calma','Um passo por vez. Muitas criações rápidas já derrubaram conta por "atividade incomum".']]},
+{t:'Verba e regras',i:[
+['ver1','Verba definida','Total, diária e quanto fica de reserva para escalar.'],
+['ver2','Regras de corte com o preço (P)','Ex.: 10% de P sem clique, CPC acima de 5% de P, 30% de P sem checkout, 1× P sem venda.'],
+['ver3','Checagens combinadas','Horários (manhã, almoço, noite) e quem aprova pausar ou escalar.'],
+['ver4','Metas na Régua','Custo por visualização, por checkout e por venda já calculados.'],
+['ver5','Mapa do funil','Funil desenhado no Órbita, para todo mundo ver o mesmo caminho.']]}
+];
+const PRE_N=PRE.reduce((t,s)=>t+s.i.length,0);
+let preF='all';
+function preKey(){return current||'(oferta sem nome)'}
+function preGet(){try{return (JSON.parse(localStorage.getItem('reguaFunilPre')||'{}')||{})[preKey()]||{}}catch(e){return {}}}
+function preSet(o){try{const all=JSON.parse(localStorage.getItem('reguaFunilPre')||'{}')||{};all[preKey()]=o;localStorage.setItem('reguaFunilPre',JSON.stringify(all))}catch(e){}}
+function preCount(){const c=preGet();return PRE.reduce((t,s)=>t+s.i.filter(x=>c[x[0]]).length,0)}
+function preBadge(){const n=PRE_N-preCount();$('preCnt').textContent=n?n:'✓'}
+function renderPre(){
+  const c=preGet(),done=preCount(),pct=Math.round(done/PRE_N*100);
+  $('pbarI').style.width=pct+'%';
+  $('psum').innerHTML=`<span><b>${done}/${PRE_N}</b>conferidos</span><span><b>${pct}%</b>pronto</span><span><b>${esc(current||'—')}</b>oferta</span>`;
+  $('pgrid').innerHTML=PRE.map((sec,si)=>{
+    const its=sec.i.filter(x=>preF==='all'||!c[x[0]]);
+    const ok=sec.i.filter(x=>c[x[0]]).length;
+    if(!its.length&&preF==='todo')return '';
+    return `<section class="psec${ok===sec.i.length?' done':''}"><header><h3>${esc(sec.t)}</h3><span class="pc">${ok}/${sec.i.length}</span><button type="button" data-ps="${si}">${ok===sec.i.length?'Desmarcar':'Marcar'} seção</button></header>${its.map(x=>`<label class="pit${c[x[0]]?' ok':''}"><input type="checkbox" data-pi="${x[0]}"${c[x[0]]?' checked':''}><div><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div></label>`).join('')}</section>`;
+  }).join('')||'<div class="dempty">Tudo conferido. Pode lançar.</div>';
+  preBadge();
+}
+$('pgrid').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pi;if(!k)return;const c=preGet();if(e.target.checked)c[k]=1;else delete c[k];preSet(c);renderPre()});
+$('pgrid').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(!b)return;const sec=PRE[+b.dataset.ps],c=preGet(),all=sec.i.every(x=>c[x[0]]);sec.i.forEach(x=>{if(all)delete c[x[0]];else c[x[0]]=1});preSet(c);renderPre()});
+$('ptools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pReset'){if(confirmReset()){preSet({});renderPre()}return}preF=b.dataset.pf;$('ptools').querySelectorAll('[data-pf]').forEach(x=>x.classList.toggle('on',x===b));renderPre()});
+function confirmReset(){const b=$('pReset');if(b.dataset.arm){delete b.dataset.arm;b.textContent='Desmarcar tudo';return true}b.dataset.arm=1;b.textContent='Clique de novo para confirmar';setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent='Desmarcar tudo'}},3000);return false}
+function setView(v){view=v;document.querySelectorAll('.tabv').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelector('#app .grid').hidden=v!=='regua';$('dview').hidden=v!=='diag';$('pview').hidden=v!=='pre';if(v==='diag')renderDiag();if(v==='pre')renderPre();window.scrollTo(0,0)}
 document.querySelector('.seg2').addEventListener('click',e=>{const b=e.target.closest('.tabv');if(b)setView(b.dataset.v)});
 function diagList(){
   const S=window.__s||{},m=S.m,a=S.a,by={};(S.R||[]).forEach(r=>by[r.x.k]=r);
